@@ -7,6 +7,7 @@ import LocationSection from "./LocationSection";
 import HeroCarousel from "./HeroCarousel";
 import HomeRoomsShowcase from "./HomeRoomsShowcase";
 import PropertyGallerySection from "./PropertyGallerySection";
+import GuestVoices from "./GuestVoices";
 
 const amenities = [
   ["01", "A comfortable stay", "Air-conditioned rooms and considered essentials"],
@@ -107,6 +108,8 @@ export default function Home() {
       <LocationSection />
 
       <ContactSection />
+
+      <GuestVoices />
 
       <Footer currentPath="/" />
     </main>
