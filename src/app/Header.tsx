@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MenuIcon, CloseIcon } from "./Icons";
+import { usePublishedPublicSite } from "@/lib/publicSiteApi";
 
 interface HeaderProps {
   currentPath?: string;
@@ -23,6 +24,9 @@ const NAV_LINKS: NavLinkItem[] = [
 ];
 
 export default function Header({ currentPath = "/" }: HeaderProps) {
+  const site = usePublishedPublicSite();
+  const propertyName = site?.brand?.propertyName || "La Vivante Homestay";
+  const logoUrl = site?.brand?.logoUrl || "/images/lavivante-logo 1.png";
   const [isOpen, setIsOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -79,13 +83,13 @@ export default function Header({ currentPath = "/" }: HeaderProps) {
       <Link
         href="/"
         className="brand flex items-center gap-2.5 sm:gap-3"
-        aria-label="La Vivante Homestay - Home"
+        aria-label={`${propertyName} - Home`}
         onClick={closeMenu}
       >
         <span className="flex items-center transition-opacity hover:opacity-90">
           <Image
-            src="/images/lavivante-logo 1.png"
-            alt="La Vivante Homestay"
+            src={logoUrl}
+            alt={propertyName}
             width={48}
             height={46}
             priority
@@ -93,7 +97,7 @@ export default function Header({ currentPath = "/" }: HeaderProps) {
           />
         </span>
         <span className="block font-brand font-bold text-sm sm:text-lg md:text-xl tracking-tight text-[#1f372a] whitespace-nowrap">
-          La Vivante Homestay
+          {propertyName}
         </span>
       </Link>
 

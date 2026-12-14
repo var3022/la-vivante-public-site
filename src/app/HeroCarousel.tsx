@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Image from "next/image";
+import { usePublishedPublicSite } from "@/lib/publicSiteApi";
 
 interface HeroSlide {
   id: string;
@@ -62,7 +63,47 @@ const HERO_SLIDES: HeroSlide[] = [
 ];
 
 export default function HeroCarousel() {
-  const total = HERO_SLIDES.length;
+  const site = usePublishedPublicSite();
+
+  const slides = useMemo<HeroSlide[]>(() => {
+    if (!site) return HERO_SLIDES;
+    const pmsImages = site.propertyImages ?? [];
+    if (pmsImages.length === 0) return [];
+    const byId = new Map(pmsImages.map((img) => [img.id, img]));
+    const matched = new Set<string>();
+    const out: HeroSlide[] = [];
+
+    for (const h of HERO_SLIDES) {
+      const baseName = h.image.split("/").pop()?.replace(/-hero\.webp$/, "") ?? "";
+      const pmsImg = byId.get(baseName);
+      if (pmsImg) {
+        matched.add(pmsImg.id);
+        const v = pmsImg.variants ?? pmsImg.images;
+        out.push({
+          ...h,
+          image: v?.hero || v?.default || h.image,
+        });
+      }
+    }
+    for (const pmsImg of pmsImages) {
+      if (matched.has(pmsImg.id)) continue;
+      if (!pmsImg.roomNumber && !pmsImg.categoryProvisional && !pmsImg.id.includes("--")) {
+        const v = pmsImg.variants ?? pmsImg.images;
+        const heroUrl = v?.hero || v?.default || "";
+        if (heroUrl) {
+          out.push({
+            id: pmsImg.id,
+            image: heroUrl,
+            alt: pmsImg.altText || pmsImg.caption || "La Vivante Homestay",
+            caption: pmsImg.caption || pmsImg.altText || "La Vivante Homestay",
+          });
+        }
+      }
+    }
+    return out;
+  }, [site]);
+
+  const total = slides.length;
 
   // Track state with boundary clones for seamless infinite looping
   // trackIndex starts at 1 (real slide 0)
@@ -84,8 +125,8 @@ export default function HeroCarousel() {
   const touchEndX = useRef<number | null>(null);
   const touchEndY = useRef<number | null>(null);
 
-  const realIndex = (trackIndex - 1 + total) % total;
-  const currentSlide = HERO_SLIDES[realIndex] || HERO_SLIDES[0];
+  const realIndex = total > 0 ? (trackIndex - 1 + total) % total : 0;
+  const currentSlide = slides[realIndex] || slides[0];
 
   const slideNext = useCallback(() => {
     if (isTransitioningRef.current) return;
@@ -183,8 +224,12 @@ export default function HeroCarousel() {
     touchEndY.current = null;
   };
 
+  if (site?.sectionVisibility?.hero === false || total === 0 || !currentSlide) {
+    return null;
+  }
+
   // Cloned boundary slides for seamless infinite loop
-  const slidesWithClones = [HERO_SLIDES[total - 1], ...HERO_SLIDES, HERO_SLIDES[0]];
+  const slidesWithClones = [slides[total - 1], ...slides, slides[0]];
 
   return (
     <section

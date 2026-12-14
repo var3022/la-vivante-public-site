@@ -17,21 +17,41 @@ export default function PropertyGallerySection() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState(0);
 
-  const galleryItems = useMemo(() => {
-    if (!site?.propertyImages || site.propertyImages.length === 0) {
+  const galleryItems = useMemo<PropertyGalleryItem[]>(() => {
+    if (!site) {
       return PROPERTY_GALLERY_ITEMS;
     }
-    const byId = new Map(site.propertyImages.map((img) => [img.id, img]));
-    return PROPERTY_GALLERY_ITEMS.filter((item) => byId.has(item.id)).map((item) => {
-      const pmsImg = byId.get(item.id);
-      if (!pmsImg?.variants) return item;
-      return {
-        ...item,
-        url: pmsImg.variants.card || item.url,
-        heroUrl: pmsImg.variants.hero || item.heroUrl,
-        thumbUrl: pmsImg.variants.thumb || item.thumbUrl,
-      };
-    });
+    const pmsImages = site.propertyImages ?? [];
+    const legacyById = new Map(PROPERTY_GALLERY_ITEMS.map((item) => [item.id, item]));
+    const result: PropertyGalleryItem[] = [];
+    for (const pmsImg of pmsImages) {
+      const legacy = legacyById.get(pmsImg.id);
+      const v = pmsImg.variants ?? pmsImg.images;
+      if (legacy) {
+        result.push({
+          ...legacy,
+          url: v?.card || v?.hero || legacy.url,
+          heroUrl: v?.hero || legacy.heroUrl,
+          thumbUrl: v?.thumb || v?.card || legacy.thumbUrl,
+        });
+      } else if (!pmsImg.roomNumber && !pmsImg.categoryProvisional) {
+        const cardUrl = v?.card || v?.hero || "";
+        if (!cardUrl) continue;
+        result.push({
+          id: pmsImg.id,
+          url: cardUrl,
+          heroUrl: v?.hero || cardUrl,
+          thumbUrl: v?.thumb || cardUrl,
+          category: (pmsImg.area as PropertyGalleryItem["category"]) || "Lounge & Reception",
+          tag: pmsImg.area || "Property",
+          orientation: "landscape",
+          title: pmsImg.caption || pmsImg.altText || "Property Photograph",
+          caption: pmsImg.caption || pmsImg.altText || "La Vivante Homestay",
+          alt: pmsImg.altText || pmsImg.caption || "La Vivante Homestay photograph",
+        });
+      }
+    }
+    return result;
   }, [site]);
 
   if (site?.sectionVisibility?.gallery === false) {

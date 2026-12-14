@@ -16,6 +16,7 @@ import {
   CheckIcon,
   CopyIcon,
 } from "../Icons";
+import { usePublishedPublicSite } from "@/lib/publicSiteApi";
 
 interface ActionButtonProps {
   href: string;
@@ -86,14 +87,22 @@ function ActionButton({
 }
 
 export default function ContactContent() {
+  const site = usePublishedPublicSite();
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
 
+  const propertyName = site?.brand?.propertyName || "La Vivante Homestay";
   const contactUrl = "https://lavivantegroups.com/contact";
-  const rawPhone = "+91 6369137468";
-  const telHref = "tel:+916369137468";
+  const phoneVal = site?.contact?.phone || "6369137468";
+  const rawPhone = phoneVal.startsWith("+") ? phoneVal : `+91 ${phoneVal}`;
+  const telHref = `tel:${rawPhone.replace(/\s+/g, "")}`;
+  const whatsappUrl = site?.contact?.whatsappUrl || `https://wa.me/91${phoneVal.replace(/\D/g, "").slice(-10)}`;
+  const mapsUrl = site?.contact?.googleMapsDirectionsUrl || DIRECTIONS_URL;
+  const instagramUrl = site?.contact?.instagramUrl || "https://www.instagram.com/la.vivante.homestay";
+  const facebookUrl = site?.contact?.facebookUrl || "https://www.facebook.com/profile.php?id=61595689151411";
   const addressText =
+    site?.contact?.fullAddress ||
     "Old No. 15C-1, Srinagar 1st Street West Extension, Rupa Nagar, Ramanathapuram, Coimbatore – 641045, Tamil Nadu, India";
 
   const handleCopyPhone = async () => {
@@ -251,7 +260,7 @@ export default function ContactContent() {
               className="font-brand text-2xl sm:text-3xl font-bold tracking-wider text-white"
               style={{ fontFamily: "var(--font-cinzel-decorative), serif" }}
             >
-              La Vivante Homestay
+              {propertyName}
             </h1>
 
             {/* Tagline */}
@@ -275,7 +284,7 @@ export default function ContactContent() {
           >
             {/* 1. WhatsApp Button (Primary Concierge) */}
             <ActionButton
-              href="https://wa.me/916369137468"
+              href={whatsappUrl}
               title="Chat on WhatsApp"
               subtitle="Quick responses for stay enquiries"
               icon={<WhatsAppIcon className="w-5 h-5 sm:w-6 sm:h-6" />}
@@ -294,7 +303,7 @@ export default function ContactContent() {
 
             {/* 3. Find Us / Google Maps Button */}
             <ActionButton
-              href={MAP_EMBED_URL}
+              href={mapsUrl}
               title="Find Us on Google Maps"
               subtitle="Ramanathapuram, Coimbatore · GPS Directions"
               icon={<MapPinIcon className="w-5 h-5 sm:w-6 sm:h-6" />}
@@ -310,7 +319,7 @@ export default function ContactContent() {
 
             {/* 5. Instagram Button */}
             <ActionButton
-              href="https://www.instagram.com/la.vivante.homestay"
+              href={instagramUrl}
               title="Follow on Instagram"
               subtitle="@la.vivante.homestay · Stories & Moments"
               icon={<InstagramIcon className="w-5 h-5 sm:w-6 sm:h-6" />}
@@ -318,9 +327,9 @@ export default function ContactContent() {
 
             {/* 6. Facebook Button */}
             <ActionButton
-              href="https://www.facebook.com/profile.php?id=61595689151411"
+              href={facebookUrl}
               title="Connect on Facebook"
-              subtitle="La Vivante Homestay · Community & Updates"
+              subtitle={`${propertyName} · Community & Updates`}
               icon={<FacebookIcon className="w-5 h-5 sm:w-6 sm:h-6" />}
             />
           </section>

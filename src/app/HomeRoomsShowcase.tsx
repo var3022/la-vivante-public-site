@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   ROOM_CATEGORIES,
@@ -10,31 +10,24 @@ import {
   RoomCategory,
   PackageOption,
 } from "./pricingData";
-import { fetchPublishedPublicSiteClient } from "@/lib/publicSiteApi";
 import RoomCardCarousel from "./RoomCardCarousel";
 import RoomEnquireButton from "./RoomEnquireButton";
 import ImageLightbox from "./ImageLightbox";
+import { usePublishedPublicSite } from "@/lib/publicSiteApi";
 
 export default function HomeRoomsShowcase() {
-  const [roomCategories, setRoomCategories] = useState<RoomCategory[]>(ROOM_CATEGORIES);
-  const [packages, setPackages] = useState<PackageOption[]>(PACKAGES);
+  const site = usePublishedPublicSite();
+  const roomCategories: RoomCategory[] =
+    site?.roomCategories && site.roomCategories.length > 0 ? site.roomCategories : ROOM_CATEGORIES;
+  const packages: PackageOption[] =
+    site?.packages && site.packages.length > 0 ? site.packages : PACKAGES;
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxRoom, setLightboxRoom] = useState<RoomCategory | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState(0);
 
-  useEffect(() => {
-    let active = true;
-    void fetchPublishedPublicSiteClient().then((data) => {
-      if (!active || !data) return;
-      if (Array.isArray(data.roomCategories) && data.roomCategories.length > 0) {
-        setRoomCategories(data.roomCategories);
-      }
-      if (Array.isArray(data.packages) && data.packages.length > 0) {
-        setPackages(data.packages);
-      }
-    });
-    return () => { active = false; };
-  }, []);
+  if (site?.sectionVisibility?.rooms === false) {
+    return null;
+  }
 
   const handleOpenLightbox = (room: RoomCategory, initialIdx: number = 0) => {
     setLightboxRoom(room);

@@ -1,17 +1,24 @@
 import { useEffect, useState } from "react";
 import type { PackageOption, RoomCategory } from "@/app/pricingData";
 
+export interface MediaVariantSet {
+  default?: string;
+  hero?: string;
+  card?: string;
+  thumb?: string;
+}
+
 export interface PublishedPropertyImage {
   id: string;
   roomNumber?: string | null;
   categoryProvisional?: string | null;
+  area?: string | null;
+  caption?: string | null;
+  altText?: string | null;
+  sortOrder?: number;
   mediaId?: string;
-  variants?: {
-    default?: string;
-    hero?: string;
-    card?: string;
-    thumb?: string;
-  };
+  variants?: MediaVariantSet;
+  images?: MediaVariantSet;
 }
 
 export interface PublishedPublicSiteData {
@@ -61,6 +68,16 @@ export function resolvePublicMediaUrl(url: string | undefined): string {
   return url;
 }
 
+function normalizeVariantSet(v?: MediaVariantSet): MediaVariantSet | undefined {
+  if (!v) return undefined;
+  return {
+    default: resolvePublicMediaUrl(v.default),
+    hero: resolvePublicMediaUrl(v.hero),
+    card: resolvePublicMediaUrl(v.card),
+    thumb: resolvePublicMediaUrl(v.thumb),
+  };
+}
+
 let cachedSitePromise: Promise<PublishedPublicSiteData | null> | null = null;
 
 export async function fetchPublishedPublicSiteClient(): Promise<PublishedPublicSiteData | null> {
@@ -73,8 +90,14 @@ export async function fetchPublishedPublicSiteClient(): Promise<PublishedPublicS
   if (!endpoint) return null;
   cachedSitePromise = fetch(endpoint, { cache: "no-store" })
     .then(async (res) => {
-      if (!res.ok) return null;
+      if (!res.ok) {
+        cachedSitePromise = null;
+        return null;
+      }
       const data = (await res.json()) as PublishedPublicSiteData;
+      if (data.brand?.logoUrl) {
+        data.brand.logoUrl = resolvePublicMediaUrl(data.brand.logoUrl);
+      }
       if (Array.isArray(data.roomCategories)) {
         data.roomCategories = data.roomCategories.map((rc) => ({
           ...rc,
@@ -90,19 +113,16 @@ export async function fetchPublishedPublicSiteClient(): Promise<PublishedPublicS
       if (Array.isArray(data.propertyImages)) {
         data.propertyImages = data.propertyImages.map((img) => ({
           ...img,
-          variants: img.variants
-            ? {
-                default: resolvePublicMediaUrl(img.variants.default),
-                hero: resolvePublicMediaUrl(img.variants.hero),
-                card: resolvePublicMediaUrl(img.variants.card),
-                thumb: resolvePublicMediaUrl(img.variants.thumb),
-              }
-            : undefined,
+          variants: normalizeVariantSet(img.variants ?? img.images),
+          images: normalizeVariantSet(img.images ?? img.variants),
         }));
       }
       return data;
     })
-    .catch(() => null);
+    .catch(() => {
+      cachedSitePromise = null;
+      return null;
+    });
   return cachedSitePromise;
 }
 
