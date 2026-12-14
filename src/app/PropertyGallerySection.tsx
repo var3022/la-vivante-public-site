@@ -1,19 +1,42 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import { PROPERTY_GALLERY_ITEMS, PropertyGalleryItem } from "./pricingData";
 import ImageLightbox from "./ImageLightbox";
 import HorizontalSlidingTrack from "./HorizontalSlidingTrack";
+import { usePublishedPublicSite } from "@/lib/publicSiteApi";
 
 const INITIAL_COUNT = 8;
 const LOAD_MORE_STEP = 8;
 
 export default function PropertyGallerySection() {
+  const site = usePublishedPublicSite();
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [visibleCount, setVisibleCount] = useState<number>(INITIAL_COUNT);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState(0);
+
+  const galleryItems = useMemo(() => {
+    if (!site?.propertyImages || site.propertyImages.length === 0) {
+      return PROPERTY_GALLERY_ITEMS;
+    }
+    const byId = new Map(site.propertyImages.map((img) => [img.id, img]));
+    return PROPERTY_GALLERY_ITEMS.filter((item) => byId.has(item.id)).map((item) => {
+      const pmsImg = byId.get(item.id);
+      if (!pmsImg?.variants) return item;
+      return {
+        ...item,
+        url: pmsImg.variants.card || item.url,
+        heroUrl: pmsImg.variants.hero || item.heroUrl,
+        thumbUrl: pmsImg.variants.thumb || item.thumbUrl,
+      };
+    });
+  }, [site]);
+
+  if (site?.sectionVisibility?.gallery === false) {
+    return null;
+  }
 
   const categories = [
     "All",
@@ -27,8 +50,8 @@ export default function PropertyGallerySection() {
 
   const filteredItems =
     activeCategory === "All"
-      ? PROPERTY_GALLERY_ITEMS
-      : PROPERTY_GALLERY_ITEMS.filter((item) => item.category === activeCategory);
+      ? galleryItems
+      : galleryItems.filter((item) => item.category === activeCategory);
 
   const visibleItems = filteredItems.slice(0, visibleCount);
   const hasMore = visibleCount < filteredItems.length;
@@ -45,7 +68,7 @@ export default function PropertyGallerySection() {
   };
 
   const handleOpenLightboxByItem = (item: PropertyGalleryItem) => {
-    const idxInMaster = PROPERTY_GALLERY_ITEMS.findIndex((p) => p.id === item.id);
+    const idxInMaster = galleryItems.findIndex((p) => p.id === item.id);
     setLightboxIdx(idxInMaster >= 0 ? idxInMaster : 0);
     setLightboxOpen(true);
   };
@@ -209,7 +232,7 @@ export default function PropertyGallerySection() {
       {/* Lightbox for Property Gallery (Contains all 29 photos) */}
       <ImageLightbox
         isOpen={lightboxOpen}
-        images={PROPERTY_GALLERY_ITEMS}
+        images={galleryItems}
         initialIndex={lightboxIdx}
         onClose={() => setLightboxOpen(false)}
         title="La Vivante Homestay · Property Grounds & Common Spaces"

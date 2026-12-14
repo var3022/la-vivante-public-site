@@ -1,10 +1,23 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { PhoneIcon, WhatsAppIcon, EmailIcon, InstagramIcon, FacebookIcon } from "./Icons";
+import { usePublishedPublicSite } from "@/lib/publicSiteApi";
 
 export default function Footer({ currentPath = "/" }: { currentPath?: string }) {
   void currentPath;
+  const site = usePublishedPublicSite();
+  const propertyName = site?.brand?.propertyName || "La Vivante Homestay";
+  const tagline = site?.brand?.tagline || "A place to pause, settle in and feel at home.";
+  const phone = site?.contact?.phone || "6369137468";
+  const whatsappNumber = site?.contact?.whatsappNumber || "916369137468";
+  const whatsappUrl = site?.contact?.whatsappUrl || `https://wa.me/${whatsappNumber.replace(/\D/g, "")}`;
+  const email = site?.contact?.email || "stay@lavivantegroups.com";
+  const instagramUrl = site?.contact?.instagramUrl || "https://www.instagram.com/la.vivante.homestay?obrf=OHZ0eHg4MG5tazE5";
+  const facebookUrl = site?.contact?.facebookUrl || "https://www.facebook.com/profile.php?id=61595689151411";
+
   return (
     <footer className="site-footer" aria-label="Site footer">
       <div className="footer-top-row">
@@ -19,9 +32,9 @@ export default function Footer({ currentPath = "/" }: { currentPath?: string }) 
                 className="h-10 w-auto object-contain"
               />
             </span>
-            <span className="block font-brand font-bold text-base sm:text-xl md:text-2xl">La Vivante Homestay</span>
+            <span className="block font-brand font-bold text-base sm:text-xl md:text-2xl">{propertyName}</span>
           </Link>
-          <p className="footer-tagline">A place to pause, settle in and feel at home.</p>
+          <p className="footer-tagline">{tagline}</p>
         </div>
 
         <div className="footer-columns">
@@ -45,23 +58,23 @@ export default function Footer({ currentPath = "/" }: { currentPath?: string }) 
           <div className="footer-col">
             <span className="footer-col-title">CONTACT</span>
             <div className="footer-links-list">
-              <a href="tel:6369137468" className="footer-contact-link">
+              <a href={`tel:${phone}`} className="footer-contact-link">
                 <PhoneIcon className="w-3.5 h-3.5 inline-block mr-1.5 opacity-75" />
-                <span>6369137468</span>
+                <span>{phone}</span>
               </a>
               <a
-                href="https://wa.me/916369137468"
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-contact-link"
-                aria-label="Chat with La Vivante on WhatsApp at 916369137468"
+                aria-label={`Chat with La Vivante on WhatsApp at ${whatsappNumber}`}
               >
                 <WhatsAppIcon className="w-3.5 h-3.5 inline-block mr-1.5 text-emerald-600 opacity-90" />
-                <span>WhatsApp: 916369137468</span>
+                <span>WhatsApp: {whatsappNumber}</span>
               </a>
-              <a href="mailto:stay@lavivantegroups.com" className="footer-contact-link">
+              <a href={`mailto:${email}`} className="footer-contact-link">
                 <EmailIcon className="w-3.5 h-3.5 inline-block mr-1.5 opacity-75" />
-                <span>stay@lavivantegroups.com</span>
+                <span>{email}</span>
               </a>
             </div>
           </div>
@@ -71,7 +84,7 @@ export default function Footer({ currentPath = "/" }: { currentPath?: string }) 
             <span className="footer-col-title">CONNECT</span>
             <div className="footer-links-list">
               <a
-                href="https://www.instagram.com/la.vivante.homestay?obrf=OHZ0eHg4MG5tazE5"
+                href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-link"
@@ -81,7 +94,7 @@ export default function Footer({ currentPath = "/" }: { currentPath?: string }) 
                 <span>Instagram ↗</span>
               </a>
               <a
-                href="https://www.facebook.com/profile.php?id=61595689151411"
+                href={facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-link"

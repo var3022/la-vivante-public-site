@@ -1,4 +1,3 @@
-import Image from "next/image";
 import BookingSection from "./BookingSection";
 import ContactSection from "./ContactSection";
 import Footer from "./Footer";
@@ -8,6 +7,9 @@ import HeroCarousel from "./HeroCarousel";
 import HomeRoomsShowcase from "./HomeRoomsShowcase";
 import PropertyGallerySection from "./PropertyGallerySection";
 import GuestVoices from "./GuestVoices";
+import PublicAnnouncement from "./PublicAnnouncement";
+import PublicPhilosophySection from "./PublicPhilosophySection";
+import PublicOffersAndFaqs from "./PublicOffersAndFaqs";
 
 const amenities = [
   ["01", "A comfortable stay", "Air-conditioned rooms and considered essentials"],
@@ -19,9 +21,7 @@ const amenities = [
 export default function Home() {
   return (
     <main>
-      <div className="announcement">
-        A place to pause, settle in and feel at home.
-      </div>
+      <PublicAnnouncement />
 
       <Header currentPath="/" />
 
@@ -30,38 +30,7 @@ export default function Home() {
 
       <BookingSection />
 
-      <section className="intro-section" id="experience">
-        <div className="intro-label">
-          <span className="section-index">01 / THE PHILOSOPHY</span>
-          <span className="small-line" />
-        </div>
-        <div className="intro-copy">
-          <p className="eyebrow">MORE THAN A ROOM</p>
-          <h2>
-            Some places give you
-            <br />
-            a bed. <em>Some give you a feeling.</em>
-          </h2>
-          <p className="intro-description">
-            We believe the best stays are the ones that let you be yourself.
-            No fuss, no formality—just welcoming spaces, considered comforts
-            and room for your own kind of journey.
-          </p>
-          <a className="text-link" href="#stay">
-            Get to know the stay <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-        <div className="intro-stamp" aria-hidden="true">
-          <Image
-            src="/images/lavivante-logo 1.png"
-            alt="La Vivante Homestay"
-            width={100}
-            height={98}
-            priority
-            className="h-20 w-auto object-contain"
-          />
-        </div>
-      </section>
+      <PublicPhilosophySection />
 
       {/* Five Room Categories with Auto-playing Carousel & Lightbox */}
       <section className="rooms-section" id="stay">
@@ -104,6 +73,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <PublicOffersAndFaqs />
 
       <LocationSection />
 

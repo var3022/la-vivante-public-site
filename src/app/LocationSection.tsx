@@ -1,6 +1,9 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { MapPinIcon, DirectionsIcon } from "./Icons";
+import { usePublishedPublicSite } from "@/lib/publicSiteApi";
 
 const LATITUDE = "10.991159";
 const LONGITUDE = "76.988070";
@@ -16,6 +19,12 @@ const MAP_EMBED_URL = `https://maps.google.com/maps?q=${COORDINATES}&hl=en&z=17&
 const DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${COORDINATES}`;
 
 export default function LocationSection() {
+  const site = usePublishedPublicSite();
+  if (site?.sectionVisibility?.location === false) return null;
+  const address = site?.contact?.fullAddress || PROPERTY_ADDRESS;
+  const embedUrl = site?.contact?.googleMapsEmbedUrl || MAP_EMBED_URL;
+  const directionsUrl = site?.contact?.googleMapsDirectionsUrl || DIRECTIONS_URL;
+
   return (
     <section className="location-section" id="location" aria-label="Location and directions to La Vivante">
       <div className="location-container">
@@ -42,14 +51,14 @@ export default function LocationSection() {
                 <div>
                   <span className="location-address-tag">PROPERTY ADDRESS</span>
                   <address className="location-address-text">
-                    {PROPERTY_ADDRESS}
+                    {address}
                   </address>
                 </div>
               </div>
 
               <div className="location-actions">
                 <a
-                  href={DIRECTIONS_URL}
+                  href={directionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="location-directions-btn"
@@ -77,7 +86,7 @@ export default function LocationSection() {
             <div className="location-map-frame">
               <iframe
                 title="Google Maps showing exact location of La Vivante Homestay at 10.991159, 76.988070 in Coimbatore"
-                src={MAP_EMBED_URL}
+                src={embedUrl}
                 className="location-iframe"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

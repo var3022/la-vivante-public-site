@@ -1,7 +1,19 @@
+"use client";
+
 import React from "react";
 import { PhoneIcon, WhatsAppIcon, EmailIcon, InstagramIcon, FacebookIcon } from "./Icons";
+import { usePublishedPublicSite } from "@/lib/publicSiteApi";
 
 export default function ContactSection() {
+  const site = usePublishedPublicSite();
+  if (site?.sectionVisibility?.contact === false) return null;
+  const phone = site?.contact?.phone || "6369137468";
+  const whatsappNumber = site?.contact?.whatsappNumber || phone;
+  const whatsappUrl = site?.contact?.whatsappUrl || `https://wa.me/91${whatsappNumber.replace(/\D/g, "").slice(-10)}`;
+  const email = site?.contact?.email || "stay@lavivantegroups.com";
+  const instagramUrl = site?.contact?.instagramUrl || "https://www.instagram.com/la.vivante.homestay?obrf=OHZ0eHg4MG5tazE5";
+  const facebookUrl = site?.contact?.facebookUrl || "https://www.facebook.com/profile.php?id=61595689151411";
+
   return (
     <section className="contact-section" id="contact" aria-label="Contact La Vivante">
       <div className="contact-container">
@@ -24,11 +36,11 @@ export default function ContactSection() {
             <h3>Phone</h3>
             <p className="contact-card-desc">Direct line for stay enquiries and questions.</p>
             <a
-              href="tel:6369137468"
+              href={`tel:${phone}`}
               className="contact-card-link"
-              aria-label="Call La Vivante at 6369137468"
+              aria-label={`Call La Vivante at ${phone}`}
             >
-              <span>6369137468</span>
+              <span>{phone}</span>
               <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -41,13 +53,13 @@ export default function ContactSection() {
             <h3>WhatsApp</h3>
             <p className="contact-card-desc">Message us for quick assistance and stay details.</p>
             <a
-              href="https://wa.me/916369137468"
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="contact-card-link"
-              aria-label="Chat with La Vivante on WhatsApp at 916369137468"
+              aria-label={`Chat with La Vivante on WhatsApp at ${whatsappNumber}`}
             >
-              <span>6369137468</span>
+              <span>{whatsappNumber}</span>
               <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -60,11 +72,11 @@ export default function ContactSection() {
             <h3>Email</h3>
             <p className="contact-card-desc">Send us your detailed enquiries and requirements.</p>
             <a
-              href="mailto:stay@lavivantegroups.com"
+              href={`mailto:${email}`}
               className="contact-card-link"
-              aria-label="Email La Vivante at stay@lavivantegroups.com"
+              aria-label={`Email La Vivante at ${email}`}
             >
-              <span>stay@lavivantegroups.com</span>
+              <span>{email}</span>
               <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -78,7 +90,7 @@ export default function ContactSection() {
             <p className="contact-card-desc">Follow our latest updates and homestay stories.</p>
             <div className="contact-social-buttons">
               <a
-                href="https://www.instagram.com/la.vivante.homestay?obrf=OHZ0eHg4MG5tazE5"
+                href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-btn"
@@ -89,7 +101,7 @@ export default function ContactSection() {
                 <span aria-hidden="true">↗</span>
               </a>
               <a
-                href="https://www.facebook.com/profile.php?id=61595689151411"
+                href={facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-btn"
