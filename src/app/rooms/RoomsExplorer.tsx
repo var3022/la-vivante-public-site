@@ -1,22 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ROOM_CATEGORIES,
   PACKAGES,
   DEFAULT_PACKAGE_ID,
   PackageId,
+  PackageOption,
   RoomCategory,
   calculateDiscountPercent,
   formatCurrency,
 } from "../pricingData";
+import { fetchPublishedPublicSiteClient } from "@/lib/publicSiteApi";
 import EnquiryModal from "../EnquiryModal";
 import RoomCardCarousel from "../RoomCardCarousel";
 import PropertyGallerySection from "../PropertyGallerySection";
 import ImageLightbox from "../ImageLightbox";
 
 export default function RoomsExplorer() {
+  const [roomCategories, setRoomCategories] = useState<RoomCategory[]>(ROOM_CATEGORIES);
+  const [packages, setPackages] = useState<PackageOption[]>(PACKAGES);
   const [selectedPackageId, setSelectedPackageId] = useState<PackageId>(DEFAULT_PACKAGE_ID);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalRoom, setModalRoom] = useState("Standard Room");
@@ -26,7 +30,21 @@ export default function RoomsExplorer() {
   const [lightboxRoom, setLightboxRoom] = useState<RoomCategory | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState(0);
 
-  const currentPackage = PACKAGES.find((p) => p.id === selectedPackageId) || PACKAGES[0];
+  useEffect(() => {
+    let active = true;
+    void fetchPublishedPublicSiteClient().then((data) => {
+      if (!active || !data) return;
+      if (Array.isArray(data.roomCategories) && data.roomCategories.length > 0) {
+        setRoomCategories(data.roomCategories);
+      }
+      if (Array.isArray(data.packages) && data.packages.length > 0) {
+        setPackages(data.packages);
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  const currentPackage = packages.find((p) => p.id === selectedPackageId) || packages[0];
 
   const handleEnquireRoom = (roomName: string) => {
     setModalRoom(roomName);
@@ -85,7 +103,7 @@ export default function RoomsExplorer() {
                 <button
                   type="button"
                   onClick={() => {
-                    const target = PACKAGES.find(
+                    const target = packages.find(
                       (p) => !p.hasAc && p.hasBreakfast === currentPackage.hasBreakfast
                     );
                     if (target) setSelectedPackageId(target.id);
@@ -102,7 +120,7 @@ export default function RoomsExplorer() {
                 <button
                   type="button"
                   onClick={() => {
-                    const target = PACKAGES.find(
+                    const target = packages.find(
                       (p) => p.hasAc && p.hasBreakfast === currentPackage.hasBreakfast
                     );
                     if (target) setSelectedPackageId(target.id);
@@ -130,7 +148,7 @@ export default function RoomsExplorer() {
                 <button
                   type="button"
                   onClick={() => {
-                    const target = PACKAGES.find(
+                    const target = packages.find(
                       (p) => p.hasAc === currentPackage.hasAc && !p.hasBreakfast
                     );
                     if (target) setSelectedPackageId(target.id);
@@ -147,7 +165,7 @@ export default function RoomsExplorer() {
                 <button
                   type="button"
                   onClick={() => {
-                    const target = PACKAGES.find(
+                    const target = packages.find(
                       (p) => p.hasAc === currentPackage.hasAc && p.hasBreakfast
                     );
                     if (target) setSelectedPackageId(target.id);
@@ -178,7 +196,7 @@ export default function RoomsExplorer() {
 
       {/* Five Room Categories Grid with Auto-playing Carousel */}
       <section className="mx-auto grid max-w-7xl gap-6 sm:gap-8 px-4 sm:px-6 pb-16 md:grid-cols-2 lg:grid-cols-3">
-        {ROOM_CATEGORIES.map((room) => {
+        {roomCategories.map((room) => {
           const pricing = currentPackage.prices[room.id];
           const discountPct = calculateDiscountPercent(pricing.original, pricing.discounted);
 

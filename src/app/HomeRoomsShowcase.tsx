@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ROOM_CATEGORIES,
@@ -8,15 +8,33 @@ import {
   formatCurrency,
   calculateDiscountPercent,
   RoomCategory,
+  PackageOption,
 } from "./pricingData";
+import { fetchPublishedPublicSiteClient } from "@/lib/publicSiteApi";
 import RoomCardCarousel from "./RoomCardCarousel";
 import RoomEnquireButton from "./RoomEnquireButton";
 import ImageLightbox from "./ImageLightbox";
 
 export default function HomeRoomsShowcase() {
+  const [roomCategories, setRoomCategories] = useState<RoomCategory[]>(ROOM_CATEGORIES);
+  const [packages, setPackages] = useState<PackageOption[]>(PACKAGES);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxRoom, setLightboxRoom] = useState<RoomCategory | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    void fetchPublishedPublicSiteClient().then((data) => {
+      if (!active || !data) return;
+      if (Array.isArray(data.roomCategories) && data.roomCategories.length > 0) {
+        setRoomCategories(data.roomCategories);
+      }
+      if (Array.isArray(data.packages) && data.packages.length > 0) {
+        setPackages(data.packages);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   const handleOpenLightbox = (room: RoomCategory, initialIdx: number = 0) => {
     setLightboxRoom(room);
@@ -29,12 +47,12 @@ export default function HomeRoomsShowcase() {
     setLightboxRoom(null);
   };
 
-  const basePackage = PACKAGES[0]; // Non-AC / Room Only promotional base
+  const basePackage = packages[0] ?? PACKAGES[0]; // Non-AC / Room Only promotional base
 
   return (
     <>
       <div className="room-grid">
-        {ROOM_CATEGORIES.map((room) => {
+        {roomCategories.map((room) => {
           const pricing = basePackage.prices[room.id];
           const discountPct = calculateDiscountPercent(pricing.original, pricing.discounted);
 
