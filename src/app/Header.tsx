@@ -119,7 +119,7 @@ export default function Header({ currentPath = "/" }: HeaderProps) {
 
       {/* Internal staff entry. Authentication happens ONLY on the separate Ops host. */}
       <a
-        href="/staff-login"
+        href="/login"
         rel="nofollow"
         className="hidden shrink-0 items-center rounded-md border border-[#294b3b] px-3 py-1.5 text-xs font-semibold text-[#294b3b] transition hover:bg-[#eef3ed] lg:inline-flex"
       >
@@ -174,7 +174,7 @@ export default function Header({ currentPath = "/" }: HeaderProps) {
 
         <div className="mobile-nav-cta">
           <a
-            href="/staff-login"
+            href="/login"
             rel="nofollow"
             onClick={closeMenu}
             tabIndex={isOpen ? 0 : -1}
