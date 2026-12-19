@@ -117,6 +117,15 @@ export default function Header({ currentPath = "/" }: HeaderProps) {
         })}
       </nav>
 
+      {/* Internal staff entry. Authentication happens ONLY on the separate Ops host. */}
+      <a
+        href="/staff-login"
+        rel="nofollow"
+        className="hidden shrink-0 items-center rounded-md border border-[#294b3b] px-3 py-1.5 text-xs font-semibold text-[#294b3b] transition hover:bg-[#eef3ed] lg:inline-flex"
+      >
+        Staff Login
+      </a>
+
       {/* Mobile/Tablet Menu Button (visible at <= 1024px) */}
       <button
         ref={menuButtonRef}
@@ -164,6 +173,16 @@ export default function Header({ currentPath = "/" }: HeaderProps) {
         </nav>
 
         <div className="mobile-nav-cta">
+          <a
+            href="/staff-login"
+            rel="nofollow"
+            onClick={closeMenu}
+            tabIndex={isOpen ? 0 : -1}
+            className="mobile-cta-btn"
+          >
+            <span>Staff Login</span>
+            <span aria-hidden="true">↗</span>
+          </a>
           <Link
             href="/#booking"
             className="mobile-cta-btn"
