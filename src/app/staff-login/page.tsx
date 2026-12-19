@@ -4,6 +4,9 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { trustedOpsLoginUrl } from "@/lib/staffPortal";
 
+// Next.js 16.5 Cache Components: allow this configuration-gated redirect to run per request.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Staff Login | La Vivante Homestay",
   robots: { index: false, follow: false, noarchive: true },
