@@ -1,0 +1,26 @@
+name: Public Ops boundary and website build
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  public-site:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Verify Ops-public safety contract
+        run: npm run test:sync
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Production build
+        run: npm run build
