@@ -41,7 +41,10 @@ test("rejects redirect injection, localhost, cleartext, arbitrary ports and cred
 test("public site never proxies Ops database, credentials or booking API", () => {
   const loginPage = readFileSync("src/app/staff-login/page.tsx", "utf8");
   const header = readFileSync("src/app/Header.tsx", "utf8");
-  assert.match(header, /href="\/staff-login"/);
+  const alias = readFileSync("src/app/login/page.tsx", "utf8");
+  assert.match(header, /href="\\/login"/);
+  assert.match(alias, /export \\{ default, metadata, instant \\} from "\\.\\.\\/staff-login\\/page"/);
+  assert.doesNotMatch(alias, /fetch\\(|<form|password/i);
   assert.match(loginPage, /redirect\(destination\)/);
   assert.match(loginPage, /robots: \{ index: false/);
   assert.doesNotMatch(loginPage, /fetch\(|api\/auth|api\/reservations|api\/finance|password\s*:/i);
