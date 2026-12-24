@@ -1,6 +1,6 @@
 /** Pure booking policy for a future trusted server/Worker.
- * No route, external UPI account, secret, database, or customer data is configured here.
- * Only the authenticated owner may attest funds actually received in the merchant bank account. Never build a proof from a browser callback, screenshot, or guest-claimed UTR.
+ * No route, external account, secret, database, or customer data is configured here.
+ * Only trusted server verification may attest a captured Razorpay payment, or an authenticated owner may attest funds received in the merchant bank account. Never build a proof from a browser callback, screenshot, or guest-claimed UTR.
  */
 
 export type PaymentMode = "ENQUIRY" | "ADVANCE" | "HALF" | "FULL";
@@ -179,9 +179,11 @@ export type InventoryHold = Readonly<{
   expiresAtMs: number;
 }>;
 
+export type PaymentRail = "MERCHANT_UPI" | "RAZORPAY";
+
 export type PaymentOrder = Readonly<{
-  /** Internal rail key for the approved merchant UPI account; not a payment gateway. */
-  provider: "MERCHANT_UPI";
+  /** Persist the exact approved payment rail and merchant account. */
+  provider: PaymentRail;
   merchantAccountId: string;
   orderId: string;
   holdId: string;
@@ -229,31 +231,55 @@ type CheckoutBase = Readonly<{
   startedAtMs: number;
 }>;
 
-export type VerifiedReceipt = Readonly<{
-  /** Construct ONLY inside the authenticated owner verification service,
-   * after matching an actual received bank credit to this specific order.
-   */
-  status: "FUNDS_RECEIVED";
-  verificationMethod: "OWNER_VERIFIED_MERCHANT_UPI";
-  verifiedByOwnerId: string;
-  provider: "MERCHANT_UPI";
+type VerifiedReceiptBase = Readonly<{
   merchantAccountId: string;
   orderId: string;
-  /** Durable unique identity of the observed bank credit, not a guest-supplied UTR. */
+  /** Durable unique identity of the captured provider payment or observed bank credit. */
   paymentId: string;
   eventId: string;
   currency: "INR";
   amountPaise: number;
+  /** For Razorpay, server observation of the verified capture; not bank settlement. */
   receivedAtMs: number;
+}>;
+
+/** Only authenticated server adapters may construct these verified proofs. */
+export type VerifiedManualReceipt = VerifiedReceiptBase & Readonly<{
+  status: "FUNDS_RECEIVED";
+  verificationMethod: "OWNER_VERIFIED_MERCHANT_UPI";
+  verifiedByOwnerId: string;
+  provider: "MERCHANT_UPI";
+}>;
+export type VerifiedRazorpayReceipt = VerifiedReceiptBase & Readonly<{
+  status: "CAPTURE_VERIFIED";
+  verificationMethod: "RAZORPAY_SIGNED_WEBHOOK_AND_API";
+  provider: "RAZORPAY";
+  captured: true;
+  orderPaid: true;
+}>;
+
+export type VerifiedReceipt = VerifiedManualReceipt | VerifiedRazorpayReceipt;
+
+export type ProviderReviewEvidence = Readonly<{
+  status: "REVIEW_REQUIRED";
+  verificationMethod: "RAZORPAY_SIGNED_WEBHOOK_AND_API";
+  provider: "RAZORPAY";
+  merchantAccountId: string;
+  orderId: string;
+  paymentId: string;
+  eventId: string;
+  reason: "PAYMENT_MISMATCH" | "PAYMENT_REFUNDED" | "PROVIDER_ORDER_MISMATCH";
 }>;
 
 export type PaymentEvidence =
   | VerifiedReceipt
+  | ProviderReviewEvidence
   | Readonly<{ status: "UNKNOWN" | "PENDING" | "FAILED" | "AUTHORIZED_ONLY" }>;
 
 export type ReviewReason = "LATE_PAYMENT" | "PAYMENT_MISMATCH" |
   "DUPLICATE_OR_CONFLICTING_PAYMENT" | "HOLD_EXPIRED_AFTER_PAYMENT" |
-  "PAYMENT_POLICY_CHANGED" | "INVENTORY_COMMIT_MISMATCH";
+  "PAYMENT_POLICY_CHANGED" | "INVENTORY_COMMIT_MISMATCH" |
+  "PAYMENT_REFUNDED" | "PROVIDER_ORDER_MISMATCH";
 
 export type InventoryCommit = Readonly<{
   status: "COMMITTED";
@@ -278,8 +304,9 @@ export type VerifiedCheckout = CheckoutBase & Readonly<{
 export type ReviewCheckout = CheckoutBase & Readonly<{
   status: "MANUAL_REVIEW";
   reason: ReviewReason;
-  receipt: VerifiedReceipt;
+  receipt?: VerifiedReceipt;
   additionalReceipt?: VerifiedReceipt;
+  providerReview?: ProviderReviewEvidence;
 }>;
 export type ConfirmedCheckout = CheckoutBase & Readonly<{
   status: "CONFIRMED";
@@ -287,7 +314,7 @@ export type ConfirmedCheckout = CheckoutBase & Readonly<{
   commit: InventoryCommit;
   receivedPaise: number;
   remainingPaise: number;
-  review?: Readonly<{ reason: ReviewReason; receipt: VerifiedReceipt }>;
+  review?: Readonly<{ reason: ReviewReason; receipt?: VerifiedReceipt; providerReview?: ProviderReviewEvidence }>;
 }>;
 
 export type Checkout = PendingCheckout | ExpiredCheckout | VerifiedCheckout | ReviewCheckout | ConfirmedCheckout;
@@ -303,13 +330,13 @@ export function bindPaymentOrder(
   if (current.duePaise !== plan.duePaise || order.amountPaise !== current.duePaise ||
       order.currency !== current.quote.currency || order.holdId !== current.hold.id ||
       order.bookingId !== current.hold.bookingId ||
-      order.provider !== "MERCHANT_UPI" || !identity(order.merchantAccountId) || !identity(order.orderId)) {
+      !["MERCHANT_UPI", "RAZORPAY"].includes(order.provider) || !identity(order.merchantAccountId) || !identity(order.orderId)) {
     throw new Error("Payment order does not match the held booking");
   }
   return { status: "PAYMENT_PENDING", plan: current, order: Object.freeze({ ...order }), startedAtMs: nowMs };
 }
 
-function matchOrder(state: Checkout, receipt: VerifiedReceipt): boolean {
+function matchOrder(state: Checkout, receipt: VerifiedReceipt | ProviderReviewEvidence): boolean {
   return receipt.provider === state.order.provider &&
     receipt.merchantAccountId === state.order.merchantAccountId &&
     receipt.orderId === state.order.orderId;
@@ -328,9 +355,9 @@ function review(state: Checkout, reason: ReviewReason, receipt: VerifiedReceipt)
     return { ...state, status: "MANUAL_REVIEW", reason, additionalReceipt: receipt };
   }
   if (state.status === "MANUAL_REVIEW") {
-    if (receiptMatches(state.receipt, receipt) ||
+    if ((state.receipt && receiptMatches(state.receipt, receipt)) ||
         (state.additionalReceipt && receiptMatches(state.additionalReceipt, receipt))) return state;
-    return { ...state, additionalReceipt: receipt };
+    return state.receipt ? { ...state, additionalReceipt: receipt } : { ...state, receipt };
   }
   return { ...state, status: "MANUAL_REVIEW", reason, receipt };
 }
@@ -350,7 +377,7 @@ export function expireCheckout(state: Checkout, nowMs: number): Checkout {
 
 /** A verified exact receipt is NOT yet a booking confirmation.
  * Persist events and payments using unique provider/merchant/event & payment IDs;
- * owner authorization, actual bank-credit reconciliation and global credit uniqueness occur outside.
+ * owner authorization/manual bank reconciliation or provider server verification, and global payment uniqueness occur outside.
  */
 export function applyPaymentEvidence(
   original: Checkout,
@@ -360,13 +387,28 @@ export function applyPaymentEvidence(
 ): Checkout {
   if (!validTime(nowMs)) throw new Error("Invalid trusted current time");
   const state = expireCheckout(original, nowMs);
-  if (evidence.status !== "FUNDS_RECEIVED") return state;
+  if (evidence.status === "REVIEW_REQUIRED") {
+    if (!matchOrder(state, evidence) || evidence.verificationMethod !== "RAZORPAY_SIGNED_WEBHOOK_AND_API" ||
+        !identity(evidence.paymentId) || !identity(evidence.eventId)) return state;
+    const providerReview = Object.freeze({ ...evidence });
+    if (state.status === "CONFIRMED") {
+      return { ...state, review: { reason: providerReview.reason, providerReview } };
+    }
+    if (state.status === "MANUAL_REVIEW") return { ...state, providerReview };
+    return { ...state, status: "MANUAL_REVIEW", reason: providerReview.reason, providerReview };
+  }
+  if (evidence.status !== "FUNDS_RECEIVED" && evidence.status !== "CAPTURE_VERIFIED") return state;
 
   // Wrong-order/merchant evidence belongs in an unmatched-payment inbox, never here.
   if (!matchOrder(state, evidence)) return state;
   const receipt = Object.freeze({ ...evidence });
-  if (receipt.verificationMethod !== "OWNER_VERIFIED_MERCHANT_UPI" ||
-      !identity(receipt.verifiedByOwnerId) || !identity(receipt.paymentId) || !identity(receipt.eventId) ||
+  const validProof = receipt.status === "FUNDS_RECEIVED"
+    ? receipt.provider === "MERCHANT_UPI" &&
+      receipt.verificationMethod === "OWNER_VERIFIED_MERCHANT_UPI" && identity(receipt.verifiedByOwnerId)
+    : receipt.provider === "RAZORPAY" &&
+      receipt.verificationMethod === "RAZORPAY_SIGNED_WEBHOOK_AND_API" &&
+      receipt.captured === true && receipt.orderPaid === true;
+  if (!validProof || !identity(receipt.paymentId) || !identity(receipt.eventId) ||
       !validTime(receipt.receivedAtMs) || receipt.receivedAtMs < state.startedAtMs ||
       receipt.receivedAtMs > nowMs || receipt.currency !== state.order.currency ||
       receipt.amountPaise !== state.plan.duePaise || !positiveInteger(receipt.amountPaise)) {
