@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:sync": "node scripts/verify-ops-sync.mjs && node --experimental-strip-types --test scripts/staff-login.test.mjs"
+    "test:sync": "node scripts/verify-ops-sync.mjs && node --experimental-strip-types --test scripts/staff-login.test.mjs && node --experimental-strip-types --test scripts/booking-payment-policy.test.mjs scripts/razorpay-booking-test-adapter.test.mjs scripts/booking-gateway.test.mjs",
+    "booking:sandbox": "node --experimental-strip-types scripts/run-booking-sandbox.mjs"
   },
   "dependencies": {
     "next": "^16.5.1",
