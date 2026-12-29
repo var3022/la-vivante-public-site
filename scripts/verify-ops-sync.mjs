@@ -7,6 +7,7 @@ const get = (file) => readFileSync(path.join(root, file), "utf8");
 
 const reviews = get("src/app/GuestVoices.tsx");
 const reviewApi = get("src/app/api/public/guest-reviews/route.ts");
+const feedbackBlueprint = get("public/feedback-form.html");
 const booking = get("src/app/BookingSection.tsx");
 const homepage = get("src/app/page.tsx");
 const price = get("src/app/pricingData.ts");
@@ -17,6 +18,11 @@ assert.match(reviews, /feedbackEnabled \? <form/,
   "The review form must be gated by secure public service availability.");
 assert.match(reviewApi, /submissionsEnabled:\s*available/,
   "The review service must expose backend readiness explicitly.");
+assert.match(reviewApi, /LAVIVANTE_NETLIFY_FEEDBACK_ENABLED === "true"/, "Netlify feedback must remain disabled until form detection and hosted submission verification.");
+assert.match(feedbackBlueprint, /data-netlify="true"/);
+assert.match(feedbackBlueprint, /netlify-honeypot="bot-field"/);
+assert.match(reviews, /publication-consent/);
+assert.match(reviews, /fetch\("\/feedback-form\.html"/);
 assert.match(reviewApi, /LAVIVANTE_PUBLIC_REVIEW_API_ORIGIN/,
   "Public review submissions may only use an explicitly configured public origin.");
 assert.match(reviewApi, /url\.protocol !== "https:"/,

@@ -83,3 +83,17 @@ test('bundled baseline is permitted only before first authenticated publication 
  assert.equal((await f.get()).status,404);
  assert.equal(await initialBaselineAllowed(f.blob,property),false);
 });
+
+test("curated public reviews support existing snapshots, exact ratings, owner approval and original links",async()=>{
+ const base=snapshot("legacy");
+ assert.equal(base.curatedReviews,undefined);
+ const row={id:"test-review",source:"Google",name:"Synthetic reviewer",quote:"Test excerpt",rating:4,date:"",url:"https://maps.app.goo.gl/FixtureOnly",excerpt:true,approved:true,secret:"private"};
+ const s=buildPublicContentSnapshot({...base,curatedReviews:[row]},"reviews");
+ assert.equal(s.curatedReviews[0].rating,4);
+ assert.equal(s.curatedReviews[0].secret,undefined);
+ const f=fixture();assert.equal((await f.post(s)).status,200);
+ const actual=await(await f.get()).json();assert.deepEqual(actual.curatedReviews,s.curatedReviews);
+ assert.throws(()=>buildPublicContentSnapshot({...base,curatedReviews:[{...row,approved:false}]},"invalid"));
+ assert.throws(()=>buildPublicContentSnapshot({...base,curatedReviews:[{...row,url:"https://evil.invalid/review"}]},"invalid"));
+ assert.throws(()=>buildPublicContentSnapshot({...base,curatedReviews:[{...row,rating:0}]},"invalid"));
+});

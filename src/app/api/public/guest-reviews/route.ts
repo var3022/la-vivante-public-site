@@ -44,7 +44,8 @@ export async function GET() {
 
   const backend = publicReviewApi();
   let websiteReviews: Array<Record<string, unknown>> = [];
-  let available = false;
+  // Enabled only after Netlify Forms detection and a hosted submission test.
+  const available = process.env.LAVIVANTE_NETLIFY_FEEDBACK_ENABLED === "true";
   if (backend) {
     try {
       const response = await fetch(backend + "/api/v1/public/guest-reviews", {
@@ -54,7 +55,7 @@ export async function GET() {
         const result: unknown = await response.json();
         if (Array.isArray(result)) {
           websiteReviews = result;
-          available = true;
+
         }
       }
     } catch {

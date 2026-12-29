@@ -102,6 +102,33 @@ export function buildPublicContentSnapshot(published: unknown, revision: string)
     };
   });
   if (!PACKAGE_IDS.includes(source.defaultPackageId as typeof PACKAGE_IDS[number])) throw new Error("Invalid default package");
+  // Optional for backwards compatibility: missing means keep previously bundled reviews.
+  const curatedReviews = source.curatedReviews === undefined ? undefined :
+    array(source.curatedReviews, "curated reviews", 100).map(entry => {
+      const row=object(entry,"review");
+      const id=str(row.id,"review identifier",80);
+      const name=str(row.name,"reviewer name",100).trim();
+      const quote=str(row.quote,"review text",2000).trim();
+      const date=str(row.date,"review date",40).trim();
+      const rating=int(row.rating,"review rating",1,5);
+      if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id) || !name || row.approved !== true)
+        throw new Error("Each curated review must have a reviewer name and owner confirmation");
+      if(row.source!=="Google" && row.source!=="La Vivante") throw new Error("Invalid review source");
+      const url=str(row.url,"original review link",1200).trim();
+      if(row.source==="Google"){
+        const u=new URL(url);
+        const validHost=u.hostname==="maps.app.goo.gl" ||
+          (["google.com","www.google.com","google.co.in","www.google.co.in","maps.google.com"].includes(u.hostname)&&u.pathname.startsWith("/maps/"));
+        if(u.protocol!=="https:"||u.username||u.password||u.port||!validHost||u.pathname==="/")
+          throw new Error("Use the original Google Maps review share link");
+      } else if(url!=="") throw new Error("Website feedback has no Google review link");
+      return {id,name,quote,date,rating,source:row.source as "Google"|"La Vivante",url,approved:true as const,excerpt:bool(row.excerpt,"review excerpt")};
+    });
+  if(curatedReviews && new Set(curatedReviews.map(row=>row.id)).size!==curatedReviews.length) throw new Error("Duplicate review identifier");
+  if(curatedReviews){
+    const links=curatedReviews.filter(row=>row.source==="Google").map(row=>row.url);
+    if(new Set(links).size!==links.length) throw new Error("Duplicate Google review link");
+  }
   const sections = object(source.sectionVisibility, "section visibility");
   return {
     schemaVersion: 1 as const, revision,
@@ -120,6 +147,7 @@ export function buildPublicContentSnapshot(published: unknown, revision: string)
       if (!fields.id?.trim() || !fields.question?.trim() || !fields.answer?.trim()) throw new Error("FAQs require an ID, question and answer");
       return fields;
     }) : [],
+    ...(curatedReviews === undefined ? {} : {curatedReviews}),
     sectionVisibility: Object.fromEntries(SECTIONS.map(key => [key, bool(sections[key], key)])),
     roomCategories, packages, defaultPackageId: source.defaultPackageId as typeof PACKAGE_IDS[number],
   };

@@ -40,9 +40,10 @@ export default function GuestVoices() {
   const [submissionError, setSubmissionError] = useState("");
   const [website, setWebsite] = useState("");
   const [googleConfigured, setGoogleConfigured] = useState(false);
+  const [publicationConsent,setPublicationConsent]=useState(false);
   const [feedbackEnabled, setFeedbackEnabled] = useState(false);
   const [reviewLoading, setReviewLoading] = useState(true);
-  const reviews = [...googleReviews, ...verifiedReviews];
+  const reviews: Review[] = published?.curatedReviews !== undefined ? published.curatedReviews.map(r=>({source:r.source,name:r.name,quote:r.quote,rating:r.rating,date:r.date,url:r.url,excerpt:r.excerpt,individualReviewUrlVerified:r.source==="Google"})) : [...googleReviews, ...verifiedReviews];
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/public/guest-reviews", { cache: "no-store", signal: controller.signal })
@@ -51,6 +52,7 @@ export default function GuestVoices() {
         if (!controller.signal.aborted) {
           setGoogleConfigured(Boolean(data.configured));
           setFeedbackEnabled(data.submissionsEnabled === true);
+
           setGoogleReviews(Array.isArray(data.reviews) ? data.reviews : []);
         }
       })
@@ -65,23 +67,11 @@ export default function GuestVoices() {
     setSubmissionError("");
     setSubmissionResult("");
     try {
-      const response = await fetch("/api/public/guest-reviews", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), rating, message: message.trim(), experience, website }),
-      });
-      const result = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not save your review.");
-      setSubmissionResult("Thank you! Your review is now published in the guest carousel.");
-      try {
-        const updated = await fetch("/api/public/guest-reviews", { cache: "no-store" });
-        if (updated.ok) {
-          const payload = await updated.json() as { reviews?: Review[] };
-          if (Array.isArray(payload.reviews)) setGoogleReviews(payload.reviews);
-        }
-      } catch {
-        // The newly published review will appear on the next page refresh.
-      }
+      const fields=new URLSearchParams({"form-name":"guest-feedback-v1",name:name.trim(),rating:String(rating),message:message.trim(),experience,"bot-field":website,"publication-consent":publicationConsent?"yes":"no"});
+      const response=await fetch("/feedback-form.html",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fields.toString()});
+      if(!response.ok) throw new Error("Your feedback could not be saved. Please try again or review us on Google.");
+      setSubmissionResult("Thank you! Your feedback has been submitted to our team for review.");
+      setPublicationConsent(false);
       setName("");
       setRating(0);
       setMessage("");
@@ -139,9 +129,9 @@ export default function GuestVoices() {
           <div className={styles.feedbackIntro}>
             <p className={styles.kicker}>TELL US ABOUT YOUR STAY</p>
             <h3>Your voice makes us <em>better.</em></h3>
-            <p>Share a rating and optional review directly here. When our public review service is available, submitted reviews appear in our guest carousel immediately. No email app is needed.</p>
+            <p>Share a rating and optional feedback directly with our team. We review submissions before any public display.</p>
             {googleReviewUrl && <a className={styles.googleButton} href={googleReviewUrl} target="_blank" rel="noopener noreferrer">Prefer to review us on Google? <span aria-hidden="true">↗</span></a>}
-            <p className={styles.mini}>To publish on Google, use the Google review link. Website reviews appear here when the secure public review service is connected.</p>
+            <p className={styles.mini}>To publish on Google, use the Google review link. Website feedback is received privately; public display requires permission.</p>
           </div>
           {feedbackEnabled ? <form className={styles.form} onSubmit={sendFeedback}>
             <label htmlFor="voice-name">Your name</label>
@@ -157,11 +147,12 @@ export default function GuestVoices() {
             <label htmlFor="voice-message">Your feedback (optional)</label>
             <textarea id="voice-message" rows={4} value={message} maxLength={2000} onChange={(event) => setMessage(event.target.value)} placeholder="Optional — tell us about your experience..." />
             <div aria-hidden="true" style={{position:"absolute",left:"-10000px"}}><label htmlFor="voice-website">Leave blank</label><input id="voice-website" tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} /></div>
+            <label><input type="checkbox" checked={publicationConsent} onChange={e=>setPublicationConsent(e.target.checked)} /> I give La Vivante permission to display my name, rating and review on its website.</label>
             <button className={styles.submit} type="submit" disabled={submitting || rating < 1 || name.trim().length < 2}>{submitting ? "Submitting…" : "Submit your review"} <span aria-hidden="true">↗</span></button>
             {submissionResult && <p role="status" className={styles.mini}>{submissionResult}</p>}
             {submissionError && <p role="alert" className={styles.mini}>{submissionError}</p>}
-            <p className={styles.mini}>Your review is published publicly when submitted. Inappropriate or spam reviews may be removed.</p>
-          </form> : <div className={styles.form}><p role="status">Direct website feedback will be available when our secure public review service is connected. You can leave a review on Google in the meantime.</p></div>}
+            <p className={styles.mini}>The team receives your feedback privately. It is not published automatically.</p>
+          </form> : <div className={styles.form}><p role="status">Direct website feedback is temporarily unavailable. Please use the Google review link instead.</p></div>}
         </div>
       </section>
       {(!published||published.sectionVisibility.faqs) && <section className={styles.faq} id="faq" aria-labelledby="faq-title">
