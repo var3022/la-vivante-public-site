@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
+import {isPublishedMediaUrl} from "../lib/cms/publicMediaManifest";
 import Image from "next/image";
 
 export interface LightboxImageItem {
@@ -209,6 +210,7 @@ export default function ImageLightbox({
               <Image
                 key={imageSource}
                 src={imageSource}
+                unoptimized={isPublishedMediaUrl(imageSource)}
                 alt={imageAlt}
                 fill
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1200px"

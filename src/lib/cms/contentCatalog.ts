@@ -1,6 +1,7 @@
 import { buildPublicContentSnapshot } from "./publicContentSnapshot.ts";
 import { ROOM_CATEGORIES, PACKAGES, DEFAULT_PACKAGE_ID, type RoomCategory, type PackageOption, type PackageId } from "../../app/pricingData.ts";
 
+import {mediaUrls,type MediaManifest} from "./publicMediaManifest.ts";
 export type Published = ReturnType<typeof buildPublicContentSnapshot>;
 export type ContentState = { status: "loading"|"bundled"; snapshot: null } |
   { status: "published"; snapshot: Published } | {status:"unavailable"; snapshot:Published|null};
@@ -11,11 +12,16 @@ export function parseSnapshot(data: unknown): Published {
   return buildPublicContentSnapshot(data,data.revision);
 }
 
-export function publicCatalog(state: ContentState) {
+export function publicCatalog(state: ContentState,media:MediaManifest|null=null,mediaUnavailable=false) {
   const snapshot=state.snapshot;
   const roomCategories: RoomCategory[] = ROOM_CATEGORIES.map(room => {
     const change=snapshot?.roomCategories.find(r=>r.id===room.id);
-    return change?{...room,...change,id:room.id}:room;
+    const merged=change?{...room,...change,id:room.id}:room;
+    if(mediaUnavailable)return {...merged,gallery:[],image:"",imageAlt:""};
+    const group=media?.groups[room.id];
+    if(!media||group===undefined)return merged;
+    const gallery=group.map((photo,index)=>({id:photo.kind+":"+photo.source, ...mediaUrls(photo,media.revision),caption:photo.caption,alt:photo.alt,roomTag:merged.name,index}));
+    return {...merged,gallery,image:gallery[0]?.url??"",imageAlt:gallery[0]?.alt??""};
   });
   const packages: PackageOption[]=PACKAGES.map(pkg=>{
     const change=snapshot?.packages.find(p=>p.id===pkg.id);

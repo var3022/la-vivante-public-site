@@ -17,6 +17,7 @@ export default function RoomCardCarousel({
 }: RoomCardCarouselProps) {
   return (
     <HorizontalSlidingTrack
+      key={room.gallery.map(photo=>photo.id+photo.url).join("|")}
       items={room.gallery}
       aspectRatioClass="aspect-[4/3]"
       onSlideClick={onOpenLightbox}

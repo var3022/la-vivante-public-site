@@ -1,5 +1,6 @@
 "use client";
-import {usePublishedPublicSite} from "../lib/cms/PublicContentProvider";
+import {mediaUrls,isPublishedMediaUrl} from "../lib/cms/publicMediaManifest";
+import {usePublishedPublicSite,usePublicMedia,usePublicMediaUnavailable} from "../lib/cms/PublicContentProvider";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
@@ -62,9 +63,17 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
-export default function HeroCarousel() {
+export default function HeroCarousel(){
+ const media=usePublicMedia();
+ const unavailable=usePublicMediaUnavailable();
+ const group=media?.groups.hero;
+ const slides:HeroSlide[]=media&&group?.length?group.map(photo=>({id:photo.kind+":"+photo.source,image:mediaUrls(photo,media.revision).heroUrl,alt:photo.alt,caption:photo.caption})):HERO_SLIDES;
+ if(unavailable)return <section className="hero relative bg-[#294b3b] text-white"><div className="hero-content relative"><p className="eyebrow light-eyebrow">A STAY THAT FEELS DIFFERENT</p><h1>Come as you are.<br/><em>Feel at home.</em></h1><a className="hero-button" href="#booking">Find your kind of stay ↗</a></div></section>;
+ return <HeroCarouselInner key={media?.revision??"bundled"} slides={slides}/>;
+}
+function HeroCarouselInner({slides}:{slides:HeroSlide[]}) {
   const site=usePublishedPublicSite();
-  const total = HERO_SLIDES.length;
+  const total = slides.length;
 
   // Track state with boundary clones for seamless infinite looping
   // trackIndex starts at 1 (real slide 0)
@@ -87,7 +96,7 @@ export default function HeroCarousel() {
   const touchEndY = useRef<number | null>(null);
 
   const realIndex = (trackIndex - 1 + total) % total;
-  const currentSlide = HERO_SLIDES[realIndex] || HERO_SLIDES[0];
+  const currentSlide = slides[realIndex] || slides[0];
 
   const slideNext = useCallback(() => {
     if (isTransitioningRef.current) return;
@@ -186,7 +195,7 @@ export default function HeroCarousel() {
   };
 
   // Cloned boundary slides for seamless infinite loop
-  const slidesWithClones = [HERO_SLIDES[total - 1], ...HERO_SLIDES, HERO_SLIDES[0]];
+  const slidesWithClones = [slides[total - 1], ...slides, slides[0]];
 
   return (
     <section
@@ -223,6 +232,7 @@ export default function HeroCarousel() {
               >
                 <Image
                   src={slide.image}
+                  unoptimized={isPublishedMediaUrl(slide.image)}
                   alt={slide.alt}
                   fill
                   priority={isPriority}

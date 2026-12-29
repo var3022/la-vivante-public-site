@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import {usePublicMedia,usePublicMediaUnavailable} from "../lib/cms/PublicContentProvider";
+import {mediaUrls,isPublishedMediaUrl} from "../lib/cms/publicMediaManifest";
 import { PROPERTY_GALLERY_ITEMS, PropertyGalleryItem } from "./pricingData";
 import ImageLightbox from "./ImageLightbox";
 import HorizontalSlidingTrack from "./HorizontalSlidingTrack";
@@ -9,7 +11,19 @@ import HorizontalSlidingTrack from "./HorizontalSlidingTrack";
 const INITIAL_COUNT = 8;
 const LOAD_MORE_STEP = 8;
 
-export default function PropertyGallerySection() {
+export default function PropertyGallerySection(){
+ const media=usePublicMedia();
+ const unavailable=usePublicMediaUnavailable();
+ const group=media?.groups.property;
+ const items:PropertyGalleryItem[]=unavailable?[]:media&&group!==undefined?group.map(photo=>{
+  const urls=mediaUrls(photo,media.revision);
+  const previous=PROPERTY_GALLERY_ITEMS.find(item=>item.url===urls.url);
+  return {...previous,id:photo.kind+":"+photo.source,title:photo.caption||"Property photo",caption:photo.caption,alt:photo.alt,
+    category:previous?.category??"Property Photos",tag:previous?.tag??"Property",orientation:previous?.orientation??"landscape",...urls};
+ }):PROPERTY_GALLERY_ITEMS;
+ return <PropertyGallery key={media?.revision??"bundled"} items={items}/>;
+}
+function PropertyGallery({items}:{items:PropertyGalleryItem[]}) {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [visibleCount, setVisibleCount] = useState<number>(INITIAL_COUNT);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -17,6 +31,7 @@ export default function PropertyGallerySection() {
 
   const categories = [
     "All",
+    ...(items.some(item=>item.category==="Property Photos")?["Property Photos"]:[]),
     "Exterior",
     "Lounge & Reception",
     "Outdoor Terraces",
@@ -27,8 +42,8 @@ export default function PropertyGallerySection() {
 
   const filteredItems =
     activeCategory === "All"
-      ? PROPERTY_GALLERY_ITEMS
-      : PROPERTY_GALLERY_ITEMS.filter((item) => item.category === activeCategory);
+      ? items
+      : items.filter((item) => item.category === activeCategory);
 
   const visibleItems = filteredItems.slice(0, visibleCount);
   const hasMore = visibleCount < filteredItems.length;
@@ -45,7 +60,7 @@ export default function PropertyGallerySection() {
   };
 
   const handleOpenLightboxByItem = (item: PropertyGalleryItem) => {
-    const idxInMaster = PROPERTY_GALLERY_ITEMS.findIndex((p) => p.id === item.id);
+    const idxInMaster = items.findIndex((p) => p.id === item.id);
     setLightboxIdx(idxInMaster >= 0 ? idxInMaster : 0);
     setLightboxOpen(true);
   };
@@ -57,7 +72,7 @@ export default function PropertyGallerySection() {
         <div className="mb-6">
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#9b8050] flex items-center gap-1.5">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#9b8050]" />
-            COMPLETE PROPERTY ARCHITECTURE &amp; SPACES · 29 ORIGINAL PHOTOGRAPHS
+            COMPLETE PROPERTY ARCHITECTURE &amp; SPACES · {items.length} ORIGINAL PHOTOGRAPHS
           </span>
           <h2 className="font-serif text-2xl sm:text-3xl text-[#1f372a] mt-1.5">
             Architecture, grounds &amp; common spaces.
@@ -98,7 +113,7 @@ export default function PropertyGallerySection() {
           </div>
 
           <HorizontalSlidingTrack
-            items={PROPERTY_GALLERY_ITEMS}
+            items={items}
             aspectRatioClass="aspect-[16/9] sm:aspect-[21/9]"
             onSlideClick={handleOpenLightbox}
             autoPlayInterval={5000}
@@ -118,6 +133,7 @@ export default function PropertyGallerySection() {
               <div className="relative aspect-[4/3] overflow-hidden bg-[#e9e5dc]">
                 <Image
                   src={item.url}
+                  unoptimized={isPublishedMediaUrl(item.url)}
                   alt={item.alt}
                   fill
                   sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
@@ -209,7 +225,7 @@ export default function PropertyGallerySection() {
       {/* Lightbox for Property Gallery (Contains all 29 photos) */}
       <ImageLightbox
         isOpen={lightboxOpen}
-        images={PROPERTY_GALLERY_ITEMS}
+        images={items}
         initialIndex={lightboxIdx}
         onClose={() => setLightboxOpen(false)}
         title="La Vivante Homestay · Property Grounds & Common Spaces"

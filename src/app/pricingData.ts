@@ -1078,7 +1078,7 @@ export function calculateStayEstimate(params: {
 export interface PropertyGalleryItem {
   id: string;
   title: string;
-  category: "Exterior" | "Lounge & Reception" | "Grounds & Parking" | "Outdoor Terraces" | "Operations & Dining" | "Interior Circulation";
+  category: "Property Photos" | "Exterior" | "Lounge & Reception" | "Grounds & Parking" | "Outdoor Terraces" | "Operations & Dining" | "Interior Circulation";
   caption: string;
   tag: string;
   url: string;

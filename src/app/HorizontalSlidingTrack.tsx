@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import {isPublishedMediaUrl} from "../lib/cms/publicMediaManifest";
 import Image from "next/image";
 
 export interface SlidingPhotoItem {
@@ -181,6 +182,7 @@ export default function HorizontalSlidingTrack({
       >
         <Image
           src={single.url}
+                unoptimized={isPublishedMediaUrl(single.url)}
           alt={single.alt || single.caption}
           fill
           priority={priority}
@@ -237,6 +239,7 @@ export default function HorizontalSlidingTrack({
               >
                 <Image
                   src={slide.url}
+                unoptimized={isPublishedMediaUrl(slide.url)}
                   alt={slide.alt || slide.caption}
                   fill
                   priority={isPriority}

@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import {mediaStore,type MediaBlobStore} from "../../src/lib/cms/publicMediaRuntime.ts";
 import { publicContentHttp } from "../../src/lib/cms/publicContentHttp.ts";
 import { immutableBlobPublicationStore, initialBaselineAllowed, type BlobStoreLike } from "../../src/lib/cms/publicContentRuntime.ts";
 
@@ -32,6 +33,15 @@ export default async function handler(request: Request, context: { deploy: Deplo
     const result=await publicContentHttp(request,{enabled:true,property,key,store:immutableBlobPublicationStore(blob,property)});
     if(request.method==="GET"&&result.status===404&&mode==="production"&&process.env.LAVIVANTE_CMS_ALLOW_INITIAL_BASELINE==="true"){
       if(await initialBaselineAllowed(blob,property))return response(404,"baseline");
+    }
+    if(request.method==="GET"&&result.ok&&process.env.LAVIVANTE_CMS_MEDIA_ENABLED==="true"){
+      const content=await result.json();
+      try{
+        const galleryStore=mediaStore(blob as unknown as MediaBlobStore,property);
+        const media=await galleryStore.read();
+        const mediaStatus=media?"published":await galleryStore.initialized()?"unavailable":"baseline";
+        return Response.json({...content,mediaStatus,mediaManifest:media?.manifest??null},{headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+      }catch{return Response.json({...content,mediaStatus:"unavailable"},{headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
     }
     return result;
   } catch { return response(503,"unavailable"); }

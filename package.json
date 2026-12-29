@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:cms": "node --experimental-strip-types --test scripts/public-cms.test.mjs scripts/public-media.test.mjs",
     "test:sync": "node scripts/verify-ops-sync.mjs && node --experimental-strip-types --test scripts/staff-login.test.mjs"
   },
   "dependencies": {
