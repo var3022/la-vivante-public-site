@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import {usePublicCatalog} from "../lib/cms/PublicContentProvider";
 import Link from "next/link";
 import {
-  ROOM_CATEGORIES,
-  PACKAGES,
   formatCurrency,
   calculateDiscountPercent,
   RoomCategory,
@@ -29,12 +28,13 @@ export default function HomeRoomsShowcase() {
     setLightboxRoom(null);
   };
 
-  const basePackage = PACKAGES[0]; // Non-AC / Room Only promotional base
+  const {roomCategories,packages,defaultPackageId,ratesReady}=usePublicCatalog();
+  const basePackage = packages.find(p=>p.id===defaultPackageId)??packages[0]; // Non-AC / Room Only promotional base
 
   return (
     <>
       <div className="room-grid">
-        {ROOM_CATEGORIES.map((room) => {
+        {roomCategories.map((room) => {
           const pricing = basePackage.prices[room.id];
           const discountPct = calculateDiscountPercent(pricing.original, pricing.discounted);
 
@@ -60,7 +60,7 @@ export default function HomeRoomsShowcase() {
                 </div>
 
                 <div className="mt-auto pt-2">
-                  <div className="room-pricing-row">
+                  {ratesReady ? <div className="room-pricing-row">
                     <div className="room-pricing-main">
                       <span className="room-pricing-label">Starting tariff ({basePackage.shortLabel})</span>
                       <div className="room-pricing-figures">
@@ -74,9 +74,9 @@ export default function HomeRoomsShowcase() {
                       </div>
                     </div>
                     <span className="room-discount-badge">{discountPct}% OFF</span>
-                  </div>
+                  </div> : <p>Contact us for current tariff.</p>}
 
-                  <RoomEnquireButton roomName={room.name} packageId={basePackage.id} />
+                  <RoomEnquireButton roomName={room.name} roomId={room.id} packageId={basePackage.id} />
                 </div>
               </div>
             </article>

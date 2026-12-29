@@ -1,4 +1,6 @@
 "use client";
+import {usePublishedPublicSite} from "../../lib/cms/PublicContentProvider";
+import {publicContact} from "../../lib/cms/publicContact";
 
 import React, { useState } from "react";
 import Image from "next/image";
@@ -86,15 +88,16 @@ function ActionButton({
 }
 
 export default function ContactContent() {
+  const site=usePublishedPublicSite();
+  const c=publicContact(site);
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
 
   const contactUrl = "https://lavivantegroups.com/contact";
-  const rawPhone = "+91 6369137468";
-  const telHref = "tel:+916369137468";
-  const addressText =
-    "Old No. 15C-1, Srinagar 1st Street West Extension, Rupa Nagar, Ramanathapuram, Coimbatore – 641045, Tamil Nadu, India";
+  const rawPhone = site?.contact.phone||"+91 6369137468";
+  const telHref = site?.contact.phone?c.phoneHref:"tel:+916369137468";
+  const addressText=site?.contact.fullAddress||"Old No. 15C-1, Srinagar 1st Street West Extension, Rupa Nagar, Ramanathapuram, Coimbatore – 641045, Tamil Nadu, India";
 
   const handleCopyPhone = async () => {
     try {
@@ -129,16 +132,17 @@ export default function ContactContent() {
   };
 
   const handleDownloadVCard = () => {
+    const escapeVcard=(text:string)=>text.replace(/\\/g,"\\\\").replace(/\r?\n/g,"\\n").replace(/;/g,"\\;").replace(/,/g,"\\,");
     const vcard = [
       "BEGIN:VCARD",
       "VERSION:3.0",
-      "FN:La Vivante Homestay",
+      "FN:"+escapeVcard(c.name),
       "ORG:La Vivante Groups",
       "TITLE:Luxury Homestay & Retreat",
-      "TEL;TYPE=CELL,VOICE:+916369137468",
-      "EMAIL;TYPE=INTERNET:stay@lavivantegroups.com",
+      "TEL;TYPE=CELL,VOICE:"+telHref.slice(4),
+      "EMAIL;TYPE=INTERNET:"+c.email,
       "URL:https://lavivantegroups.com/",
-      "ADR;TYPE=WORK:;;Old No. 15C-1, Srinagar 1st Street West Extension, Rupa Nagar, Ramanathapuram;Coimbatore;Tamil Nadu;641045;India",
+      site?"ADR;TYPE=WORK:;;"+escapeVcard(c.address)+";;;;":"ADR;TYPE=WORK:;;Old No. 15C-1, Srinagar 1st Street West Extension, Rupa Nagar, Ramanathapuram;Coimbatore;Tamil Nadu;641045;India",
       "NOTE:Stay. Relax. Experience. Luxury homestay in Coimbatore.",
       "END:VCARD",
     ].join("\r\n");
@@ -251,7 +255,7 @@ export default function ContactContent() {
               className="font-brand text-2xl sm:text-3xl font-bold tracking-wider text-white"
               style={{ fontFamily: "var(--font-cinzel-decorative), serif" }}
             >
-              La Vivante Homestay
+              {c.name}
             </h1>
 
             {/* Tagline */}
@@ -275,7 +279,7 @@ export default function ContactContent() {
           >
             {/* 1. WhatsApp Button (Primary Concierge) */}
             <ActionButton
-              href="https://wa.me/916369137468"
+              href={c.whatsappHref}
               title="Chat on WhatsApp"
               subtitle="Quick responses for stay enquiries"
               icon={<WhatsAppIcon className="w-5 h-5 sm:w-6 sm:h-6" />}
@@ -294,7 +298,7 @@ export default function ContactContent() {
 
             {/* 3. Find Us / Google Maps Button */}
             <ActionButton
-              href={MAP_EMBED_URL}
+              href={site?c.directions:MAP_EMBED_URL}
               title="Find Us on Google Maps"
               subtitle="Ramanathapuram, Coimbatore · GPS Directions"
               icon={<MapPinIcon className="w-5 h-5 sm:w-6 sm:h-6" />}
@@ -310,7 +314,7 @@ export default function ContactContent() {
 
             {/* 5. Instagram Button */}
             <ActionButton
-              href="https://www.instagram.com/la.vivante.homestay"
+              href={site?c.instagram:"https://www.instagram.com/la.vivante.homestay"}
               title="Follow on Instagram"
               subtitle="@la.vivante.homestay · Stories & Moments"
               icon={<InstagramIcon className="w-5 h-5 sm:w-6 sm:h-6" />}
@@ -318,7 +322,7 @@ export default function ContactContent() {
 
             {/* 6. Facebook Button */}
             <ActionButton
-              href="https://www.facebook.com/profile.php?id=61595689151411"
+              href={c.facebook}
               title="Connect on Facebook"
               subtitle="La Vivante Homestay · Community & Updates"
               icon={<FacebookIcon className="w-5 h-5 sm:w-6 sm:h-6" />}
@@ -436,7 +440,7 @@ export default function ContactContent() {
                 <p>{addressText}</p>
                 <div className="mt-2.5 flex items-center gap-3">
                   <a
-                    href={DIRECTIONS_URL}
+                    href={site?c.directions:DIRECTIONS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 font-medium text-[#c5a46a] hover:underline"

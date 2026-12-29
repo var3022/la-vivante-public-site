@@ -4,11 +4,13 @@ import React from "react";
 
 export default function RoomEnquireButton({
   roomName,
+  roomId,
   packageId,
   className = "room-link",
   children,
 }: {
   roomName: string;
+  roomId?: string;
   packageId?: string;
   className?: string;
   children?: React.ReactNode;
@@ -18,7 +20,7 @@ export default function RoomEnquireButton({
     if (typeof window !== "undefined") {
       window.dispatchEvent(
         new CustomEvent("open-enquiry-modal", {
-          detail: { room: roomName, packageId },
+          detail: { room: roomId??roomName, packageId },
         })
       );
       const bookingEl = document.getElementById("booking");

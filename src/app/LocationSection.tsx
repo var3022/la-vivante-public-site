@@ -1,21 +1,12 @@
+"use client";
+import {usePublishedPublicSite} from "../lib/cms/PublicContentProvider";
+import {publicContact} from "../lib/cms/publicContact";
 import React from "react";
 import Link from "next/link";
 import { MapPinIcon, DirectionsIcon } from "./Icons";
 
-const LATITUDE = "10.991159";
-const LONGITUDE = "76.988070";
-const COORDINATES = `${LATITUDE},${LONGITUDE}`;
-
-const PROPERTY_ADDRESS =
-  "Old No. 15C-1, Srinagar 1st Street West Extension, Rupa Nagar, Ramanathapuram, Coimbatore – 641045, Tamil Nadu, India.";
-
-// Responsive Google Maps embed centered on the exact coordinates (no API key required)
-const MAP_EMBED_URL = `https://maps.google.com/maps?q=${COORDINATES}&hl=en&z=17&t=&ie=UTF8&iwloc=&output=embed`;
-
-// Directions URL linking to Google Maps directions for these exact coordinates
-const DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${COORDINATES}`;
-
 export default function LocationSection() {
+  const c=publicContact(usePublishedPublicSite());
   return (
     <section className="location-section" id="location" aria-label="Location and directions to La Vivante">
       <div className="location-container">
@@ -42,14 +33,14 @@ export default function LocationSection() {
                 <div>
                   <span className="location-address-tag">PROPERTY ADDRESS</span>
                   <address className="location-address-text">
-                    {PROPERTY_ADDRESS}
+                    {c.address}
                   </address>
                 </div>
               </div>
 
               <div className="location-actions">
                 <a
-                  href={DIRECTIONS_URL}
+                  href={c.directions}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="location-directions-btn"
@@ -76,8 +67,8 @@ export default function LocationSection() {
           <div className="location-map-wrap">
             <div className="location-map-frame">
               <iframe
-                title="Google Maps showing exact location of La Vivante Homestay at 10.991159, 76.988070 in Coimbatore"
-                src={MAP_EMBED_URL}
+                title="Google Maps showing location of La Vivante Homestay"
+                src={c.mapsEmbed}
                 className="location-iframe"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

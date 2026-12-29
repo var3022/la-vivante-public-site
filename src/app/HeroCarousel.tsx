@@ -1,4 +1,5 @@
 "use client";
+import {usePublishedPublicSite} from "../lib/cms/PublicContentProvider";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
@@ -62,6 +63,7 @@ const HERO_SLIDES: HeroSlide[] = [
 ];
 
 export default function HeroCarousel() {
+  const site=usePublishedPublicSite();
   const total = HERO_SLIDES.length;
 
   // Track state with boundary clones for seamless infinite looping
@@ -247,8 +249,7 @@ export default function HeroCarousel() {
           <em>Feel at home.</em>
         </h1>
         <p className="hero-description">
-          Thoughtful spaces, unhurried mornings and the comfort of feeling
-          like you belong somewhere.
+          {site?.brand.tagline||"Thoughtful spaces, unhurried mornings and the comfort of feeling like you belong somewhere."}
         </p>
         <a className="hero-button" href="#booking">
           Find your kind of stay <span aria-hidden="true">↗</span>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Cinzel_Decorative, Italianno, Montserrat, Cormorant_Garamond, } from "next/font/google";
 import "./globals.css";
 import "./GuestVoices.css";
+import { PublicContentProvider } from "../lib/cms/PublicContentProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -59,7 +60,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
-        {children}
+        <PublicContentProvider>{children}</PublicContentProvider>
       </body>
     </html>
   );

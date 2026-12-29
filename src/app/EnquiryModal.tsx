@@ -1,18 +1,16 @@
 "use client";
 
+import {publicContact} from "../lib/cms/publicContact";
+import {usePublicCatalog,usePublishedPublicSite} from "../lib/cms/PublicContentProvider";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTodayDate, getTodayDateString, getNextDay } from "./dateUtils";
 import { WhatsAppIcon, EmailIcon, CloseIcon } from "./Icons";
 import {
-  ROOM_CATEGORIES,
-  PACKAGES,
-  DEFAULT_PACKAGE_ID,
   PackageId,
   RoomCategory,
   calculateStayEstimate,
   calculateNightsBetween,
   formatCurrency,
-  getRoomById,
 } from "./pricingData";
 
 export interface EnquiryModalProps {
@@ -37,9 +35,13 @@ function EnquiryDialog({
   initialCheckOut = "",
   initialGuests,
   initialRoom = "No specific preference",
-  initialPackage = DEFAULT_PACKAGE_ID,
+  initialPackage,
 }: Omit<EnquiryModalProps, "isOpen">) {
   const today = useTodayDate();
+  const site=usePublishedPublicSite();
+  const contact=publicContact(site);
+  const {roomCategories,packages,defaultPackageId,ratesReady}=usePublicCatalog();
+  const findRoom=(value:string)=>roomCategories.find(r=>r.id===value||r.name.toLowerCase()===value.toLowerCase());
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -47,15 +49,14 @@ function EnquiryDialog({
   const [checkOut, setCheckOut] = useState(initialCheckOut);
   const [selectedRoomName, setSelectedRoomName] = useState(() => {
     // Check if initialRoom matches a category
-    const found = getRoomById(initialRoom);
-    return found ? found.name : initialRoom || "No specific preference";
+    const found = findRoom(initialRoom);
+    return found ? found.id : initialRoom || "No specific preference";
   });
-  const [selectedPackageId, setSelectedPackageId] = useState<PackageId>(initialPackage);
+  const [selectedPackageId, setSelectedPackageId] = useState<PackageId|null>(initialPackage??null);
   const [guestsCount, setGuestsCount] = useState<number>(() => {
-    const found = getRoomById(initialRoom);
+    const found = findRoom(initialRoom);
     if (initialGuests) {
       const parsed = parseGuestsInput(initialGuests);
-      if (found && parsed > found.maxGuests) return found.maxGuests;
       return parsed;
     }
     // Default to the room's base guests if no initial guests specified
@@ -71,19 +72,12 @@ function EnquiryDialog({
 
   // Identify selected room category object if any
   const selectedRoom: RoomCategory | undefined = useMemo(() => {
-    return ROOM_CATEGORIES.find((r) => r.name.toLowerCase() === selectedRoomName.toLowerCase());
-  }, [selectedRoomName]);
+    return roomCategories.find(r=>r.id===selectedRoomName||r.name.toLowerCase()===selectedRoomName.toLowerCase());
+  }, [selectedRoomName,roomCategories]);
 
   const handleRoomChange = (roomName: string) => {
     setSelectedRoomName(roomName);
-    const room = ROOM_CATEGORIES.find((r) => r.name.toLowerCase() === roomName.toLowerCase());
-    if (room) {
-      if (guestsCount > room.maxGuests) {
-        setGuestsCount(room.maxGuests);
-      } else if (guestsCount < room.baseGuests) {
-        setGuestsCount(room.baseGuests);
-      }
-    }
+
   };
 
   // Manage body scroll lock and escape key handling
@@ -139,15 +133,16 @@ function EnquiryDialog({
 
   // Pricing calculation
   const estimate = useMemo(() => {
-    if (!selectedRoom) return null;
+    if (!ratesReady||!selectedRoom||guestsCount>selectedRoom.maxGuests) return null;
     return calculateStayEstimate({
       roomId: selectedRoom.id,
-      packageId: selectedPackageId,
+      catalogRoom: selectedRoom,
+      catalogPackage:packages.find(p=>p.id===(selectedPackageId??defaultPackageId)),
       guestsCount,
       checkIn,
       checkOut,
     });
-  }, [selectedRoom, selectedPackageId, guestsCount, checkIn, checkOut]);
+  }, [ratesReady,selectedRoom, selectedPackageId,defaultPackageId,packages, guestsCount, checkIn, checkOut]);
 
   const numberOfNights = useMemo(() => {
     return checkIn && checkOut ? calculateNightsBetween(checkIn, checkOut) : 0;
@@ -199,7 +194,7 @@ function EnquiryDialog({
   };
 
   const generateEnquiryText = (): string => {
-    const pkg = PACKAGES.find((p) => p.id === selectedPackageId) || PACKAGES[0];
+    const pkg = packages.find((p) => p.id === (selectedPackageId??defaultPackageId)) || packages[0];
     const nightsText = numberOfNights > 0 ? `${numberOfNights} night${numberOfNights > 1 ? "s" : ""}` : "Dates pending";
 
     const lines = [
@@ -213,18 +208,18 @@ function EnquiryDialog({
       `• Check-in Date: ${checkIn}`,
       `• Check-out Date: ${checkOut} (${nightsText})`,
       `• Number of Guests: ${guestsCount} guest${guestsCount > 1 ? "s" : ""}`,
-      `• Room Preference: ${selectedRoomName}${selectedRoom ? ` (Base: ${selectedRoom.baseGuests} / Max: ${selectedRoom.maxGuests} guests)` : ""}`,
+      `• Room Preference: ${selectedRoom?.name??selectedRoomName}${selectedRoom ? ` (Base: ${selectedRoom.baseGuests} / Max: ${selectedRoom.maxGuests} guests)` : ""}`,
       `• Selected Package: ${pkg.name}`,
     ];
 
     if (estimate && numberOfNights > 0) {
       const extraGuestText =
         estimate.extraGuests > 0
-          ? ` (incl. ${estimate.extraGuests} extra bed @ ${formatCurrency(estimate.extraPersonRatePerNight)}/night)`
+          ? ` (incl. ${estimate.extraGuests} extra guest @ ${formatCurrency(estimate.extraPersonRatePerNight)}/night)`
           : "";
       const breakdownText =
         estimate.extraGuests > 0
-          ? ` [Room: ${formatCurrency(estimate.baseDiscountedPrice * numberOfNights)} + Extra Bed: ${formatCurrency(estimate.totalExtraPersonPerNight * numberOfNights)}]`
+          ? ` [Room: ${formatCurrency(estimate.baseDiscountedPrice * numberOfNights)} + Extra Guest: ${formatCurrency(estimate.totalExtraPersonPerNight * numberOfNights)}]`
           : "";
       lines.push(
         `• Nightly Rate: ${formatCurrency(estimate.effectiveNightlyRate)}/night${extraGuestText} [was ${formatCurrency(estimate.baseOriginalPrice + estimate.totalExtraPersonPerNight)}, ${estimate.discountPercent}% OFF base]`,
@@ -233,7 +228,7 @@ function EnquiryDialog({
     } else if (estimate) {
       const extraGuestText =
         estimate.extraGuests > 0
-          ? ` (incl. ${estimate.extraGuests} extra bed @ ${formatCurrency(estimate.extraPersonRatePerNight)}/night)`
+          ? ` (incl. ${estimate.extraGuests} extra guest @ ${formatCurrency(estimate.extraPersonRatePerNight)}/night)`
           : "";
       lines.push(
         `• Estimated Nightly Rate: ${formatCurrency(estimate.effectiveNightlyRate)}/night${extraGuestText} [was ${formatCurrency(estimate.baseOriginalPrice + estimate.totalExtraPersonPerNight)}, ${estimate.discountPercent}% OFF base] (Final total requires check-in & check-out dates)`
@@ -259,7 +254,7 @@ function EnquiryDialog({
   const handleWhatsApp = () => {
     if (!validate()) return;
     const text = generateEnquiryText();
-    const whatsappUrl = `https://wa.me/916369137468?text=${encodeURIComponent(text)}`;
+    const whatsappUrl = `${contact.whatsappHref}?text=${encodeURIComponent(text)}`;
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     setActionNotice(
       "WhatsApp has opened in a new tab with your pre-filled enquiry. Please click 'Send' in WhatsApp to deliver your message to La Vivante."
@@ -269,8 +264,8 @@ function EnquiryDialog({
   const handleEmail = () => {
     if (!validate()) return;
     const text = generateEnquiryText();
-    const subject = `Stay Enquiry - ${name.trim()} (${checkIn} to ${checkOut} · ${selectedRoomName})`;
-    const mailtoUrl = `mailto:stay@lavivantegroups.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+    const subject = `Stay Enquiry - ${name.trim()} (${checkIn} to ${checkOut} · ${selectedRoom?.name??selectedRoomName})`;
+    const mailtoUrl = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
     window.location.href = mailtoUrl;
     setActionNotice(
       "Your email client is opening with your pre-filled enquiry to stay@lavivantegroups.com. Please review and click 'Send' in your email app."
@@ -464,8 +459,8 @@ function EnquiryDialog({
                   Array.from({ length: selectedRoom.maxGuests }, (_, i) => i + 1).map((num) => {
                     let label = `${num} guest${num > 1 ? "s" : ""}`;
                     if (num > selectedRoom.baseGuests) {
-                      const extraBeds = num - selectedRoom.baseGuests;
-                      label += ` (incl. ${extraBeds} extra bed${extraBeds > 1 ? "s" : ""})`;
+                      const extraGuests = num - selectedRoom.baseGuests;
+                      label += ` (incl. ${extraGuests} extra guest${extraGuests > 1 ? "s" : ""})`;
                     } else if (num === selectedRoom.baseGuests) {
                       label += ` (base capacity)`;
                     }
@@ -503,8 +498,8 @@ function EnquiryDialog({
               onChange={(e) => handleRoomChange(e.target.value)}
             >
               <option value="No specific preference">No specific preference (Recommend best)</option>
-              {ROOM_CATEGORIES.map((cat) => (
-                <option key={cat.id} value={cat.name}>
+              {roomCategories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
                   {cat.name} ({cat.totalUnits} unit{cat.totalUnits > 1 ? "s" : ""} · Base {cat.baseGuests} / Max {cat.maxGuests} guests)
                 </option>
               ))}
@@ -518,12 +513,12 @@ function EnquiryDialog({
             </label>
             <select
               id="enquiry-package"
-              value={selectedPackageId}
+              value={selectedPackageId??defaultPackageId}
               onChange={(e) => setSelectedPackageId(e.target.value as PackageId)}
             >
-              {PACKAGES.map((pkg) => (
+              {packages.map((pkg) => (
                 <option key={pkg.id} value={pkg.id}>
-                  {pkg.name} — Extra person: {formatCurrency(pkg.extraPersonCharge)}/night
+                  {pkg.name}{ratesReady ? ` — Extra person: ${formatCurrency(pkg.extraPersonCharge)}/night` : ""}
                 </option>
               ))}
             </select>
@@ -577,7 +572,7 @@ function EnquiryDialog({
                     <span className="flex items-center gap-1.5">
                       <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#294b3b]" />
                       <span>
-                        Extra bed / cot ({estimate.extraGuests} extra {estimate.extraGuests > 1 ? "beds" : "bed"} @ {formatCurrency(estimate.extraPersonRatePerNight)}/night):
+                        Extra person ({estimate.extraGuests} extra {estimate.extraGuests > 1 ? "guests" : "guest"} @ {formatCurrency(estimate.extraPersonRatePerNight)}/night):
                       </span>
                     </span>
                     <span className="font-bold">
@@ -604,7 +599,7 @@ function EnquiryDialog({
                   </span>
                   {numberOfNights > 0 && estimate.extraGuests > 0 && (
                     <span className="block text-[10px] text-[#788072] mt-0.5">
-                      {numberOfNights} × {formatCurrency(estimate.baseDiscountedPrice)} (room) + {numberOfNights} × {formatCurrency(estimate.totalExtraPersonPerNight)} (extra bed)
+                      {numberOfNights} × {formatCurrency(estimate.baseDiscountedPrice)} (room) + {numberOfNights} × {formatCurrency(estimate.totalExtraPersonPerNight)} (extra person)
                     </span>
                   )}
                 </div>

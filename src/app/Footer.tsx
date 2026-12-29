@@ -1,3 +1,6 @@
+"use client";
+import {usePublishedPublicSite} from "../lib/cms/PublicContentProvider";
+import {publicContact} from "../lib/cms/publicContact";
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -5,6 +8,7 @@ import { PhoneIcon, WhatsAppIcon, EmailIcon, InstagramIcon, FacebookIcon } from 
 
 export default function Footer({ currentPath = "/" }: { currentPath?: string }) {
   void currentPath;
+  const c=publicContact(usePublishedPublicSite());
   return (
     <footer className="site-footer" aria-label="Site footer">
       <div className="footer-top-row">
@@ -19,7 +23,7 @@ export default function Footer({ currentPath = "/" }: { currentPath?: string }) 
                 className="h-10 w-auto object-contain"
               />
             </span>
-            <span className="block font-brand font-bold text-base sm:text-xl md:text-2xl">La Vivante Homestay</span>
+            <span className="block font-brand font-bold text-base sm:text-xl md:text-2xl">{c.name}</span>
           </Link>
           <p className="footer-tagline">A place to pause, settle in and feel at home.</p>
         </div>
@@ -45,23 +49,23 @@ export default function Footer({ currentPath = "/" }: { currentPath?: string }) 
           <div className="footer-col">
             <span className="footer-col-title">CONTACT</span>
             <div className="footer-links-list">
-              <a href="tel:6369137468" className="footer-contact-link">
+              <a href={c.phoneHref} className="footer-contact-link">
                 <PhoneIcon className="w-3.5 h-3.5 inline-block mr-1.5 opacity-75" />
-                <span>6369137468</span>
+                <span>{c.phone}</span>
               </a>
               <a
-                href="https://wa.me/916369137468"
+                href={c.whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-contact-link"
-                aria-label="Chat with La Vivante on WhatsApp at 916369137468"
+                aria-label={`Chat with La Vivante on WhatsApp at ${c.whatsappNumber}`}
               >
                 <WhatsAppIcon className="w-3.5 h-3.5 inline-block mr-1.5 text-emerald-600 opacity-90" />
-                <span>WhatsApp: 916369137468</span>
+                <span>WhatsApp: {c.whatsappNumber}</span>
               </a>
-              <a href="mailto:stay@lavivantegroups.com" className="footer-contact-link">
+              <a href={`mailto:${c.email}`} className="footer-contact-link">
                 <EmailIcon className="w-3.5 h-3.5 inline-block mr-1.5 opacity-75" />
-                <span>stay@lavivantegroups.com</span>
+                <span>{c.email}</span>
               </a>
             </div>
           </div>
@@ -71,7 +75,7 @@ export default function Footer({ currentPath = "/" }: { currentPath?: string }) 
             <span className="footer-col-title">CONNECT</span>
             <div className="footer-links-list">
               <a
-                href="https://www.instagram.com/la.vivante.homestay?obrf=OHZ0eHg4MG5tazE5"
+                href={c.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-link"
@@ -81,7 +85,7 @@ export default function Footer({ currentPath = "/" }: { currentPath?: string }) 
                 <span>Instagram ↗</span>
               </a>
               <a
-                href="https://www.facebook.com/profile.php?id=61595689151411"
+                href={c.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-link"

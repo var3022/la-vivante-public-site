@@ -1,5 +1,6 @@
 "use client";
 
+import {usePublishedPublicSite} from "../lib/cms/PublicContentProvider";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -24,6 +25,7 @@ const NAV_LINKS: NavLinkItem[] = [
 
 export default function Header({ currentPath = "/" }: HeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const site=usePublishedPublicSite();
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -93,7 +95,7 @@ export default function Header({ currentPath = "/" }: HeaderProps) {
           />
         </span>
         <span className="block font-brand font-bold text-sm sm:text-lg md:text-xl tracking-tight text-[#1f372a] whitespace-nowrap">
-          La Vivante Homestay
+          {site?.brand.propertyName||"La Vivante Homestay"}
         </span>
       </Link>
 

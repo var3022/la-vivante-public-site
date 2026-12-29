@@ -8,6 +8,7 @@ import HeroCarousel from "./HeroCarousel";
 import HomeRoomsShowcase from "./HomeRoomsShowcase";
 import PropertyGallerySection from "./PropertyGallerySection";
 import GuestVoices from "./GuestVoices";
+import PublicAnnouncements, { PublicPoliciesAndOffers, PublicPhilosophy } from "./PublicAnnouncements";
 
 const amenities = [
   ["01", "A comfortable stay", "Air-conditioned rooms and considered essentials"],
@@ -19,9 +20,7 @@ const amenities = [
 export default function Home() {
   return (
     <main>
-      <div className="announcement">
-        A place to pause, settle in and feel at home.
-      </div>
+      <PublicAnnouncements />
 
       <Header currentPath="/" />
 
@@ -36,17 +35,7 @@ export default function Home() {
           <span className="small-line" />
         </div>
         <div className="intro-copy">
-          <p className="eyebrow">MORE THAN A ROOM</p>
-          <h2>
-            Some places give you
-            <br />
-            a bed. <em>Some give you a feeling.</em>
-          </h2>
-          <p className="intro-description">
-            We believe the best stays are the ones that let you be yourself.
-            No fuss, no formality—just welcoming spaces, considered comforts
-            and room for your own kind of journey.
-          </p>
+          <PublicPhilosophy />
           <a className="text-link" href="#stay">
             Get to know the stay <span aria-hidden="true">↗</span>
           </a>
@@ -109,6 +98,7 @@ export default function Home() {
 
       <ContactSection />
 
+      <PublicPoliciesAndOffers />
       <GuestVoices />
 
       <Footer currentPath="/" />

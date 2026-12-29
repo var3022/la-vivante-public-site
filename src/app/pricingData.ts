@@ -1024,9 +1024,11 @@ export function calculateStayEstimate(params: {
   guestsCount?: number;
   checkIn?: string;
   checkOut?: string;
+  catalogRoom?: RoomCategory;
+  catalogPackage?: PackageOption;
 }): PricingCalculationResult {
-  const pkg = getPackageById(params.packageId || DEFAULT_PACKAGE_ID);
-  const room = params.roomId ? getRoomById(params.roomId) : undefined;
+  const pkg = params.catalogPackage ?? getPackageById(params.packageId || DEFAULT_PACKAGE_ID);
+  const room = params.catalogRoom ?? (params.roomId ? getRoomById(params.roomId) : undefined);
   const nights = params.checkIn && params.checkOut ? calculateNightsBetween(params.checkIn, params.checkOut) : 1;
   const safeNights = nights > 0 ? nights : 1;
 

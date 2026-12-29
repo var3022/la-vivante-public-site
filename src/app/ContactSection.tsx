@@ -1,7 +1,11 @@
+"use client";
+import {usePublishedPublicSite} from "../lib/cms/PublicContentProvider";
+import {publicContact} from "../lib/cms/publicContact";
 import React from "react";
 import { PhoneIcon, WhatsAppIcon, EmailIcon, InstagramIcon, FacebookIcon } from "./Icons";
 
 export default function ContactSection() {
+  const c=publicContact(usePublishedPublicSite());
   return (
     <section className="contact-section" id="contact" aria-label="Contact La Vivante">
       <div className="contact-container">
@@ -24,11 +28,11 @@ export default function ContactSection() {
             <h3>Phone</h3>
             <p className="contact-card-desc">Direct line for stay enquiries and questions.</p>
             <a
-              href="tel:6369137468"
+              href={c.phoneHref}
               className="contact-card-link"
-              aria-label="Call La Vivante at 6369137468"
+              aria-label={`Call La Vivante at ${c.phone}`}
             >
-              <span>6369137468</span>
+              <span>{c.phone}</span>
               <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -41,13 +45,13 @@ export default function ContactSection() {
             <h3>WhatsApp</h3>
             <p className="contact-card-desc">Message us for quick assistance and stay details.</p>
             <a
-              href="https://wa.me/916369137468"
+              href={c.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
               className="contact-card-link"
-              aria-label="Chat with La Vivante on WhatsApp at 916369137468"
+              aria-label={`Chat with La Vivante on WhatsApp at ${c.whatsappNumber}`}
             >
-              <span>6369137468</span>
+              <span>{c.whatsappLabel}</span>
               <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -60,11 +64,11 @@ export default function ContactSection() {
             <h3>Email</h3>
             <p className="contact-card-desc">Send us your detailed enquiries and requirements.</p>
             <a
-              href="mailto:stay@lavivantegroups.com"
+              href={`mailto:${c.email}`}
               className="contact-card-link"
-              aria-label="Email La Vivante at stay@lavivantegroups.com"
+              aria-label={`Email La Vivante at ${c.email}`}
             >
-              <span>stay@lavivantegroups.com</span>
+              <span>{c.email}</span>
               <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -78,7 +82,7 @@ export default function ContactSection() {
             <p className="contact-card-desc">Follow our latest updates and homestay stories.</p>
             <div className="contact-social-buttons">
               <a
-                href="https://www.instagram.com/la.vivante.homestay?obrf=OHZ0eHg4MG5tazE5"
+                href={c.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-btn"
@@ -89,7 +93,7 @@ export default function ContactSection() {
                 <span aria-hidden="true">↗</span>
               </a>
               <a
-                href="https://www.facebook.com/profile.php?id=61595689151411"
+                href={c.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-btn"

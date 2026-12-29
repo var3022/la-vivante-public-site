@@ -4,15 +4,17 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useTodayDate, getTodayDateString, getNextDay } from "./dateUtils";
 import EnquiryModal from "./EnquiryModal";
-import { PackageId, DEFAULT_PACKAGE_ID } from "./pricingData";
+import { PackageId } from "./pricingData";
+import {usePublicCatalog} from "../lib/cms/PublicContentProvider";
 
 export default function BookingSection() {
 	const today = useTodayDate();
+	const {defaultPackageId}=usePublicCatalog();
 	const [checkIn, setCheckIn] = useState("");
 	const [checkOut, setCheckOut] = useState("");
 	const [guests, setGuests] = useState("2 guests");
 	const [selectedRoom, setSelectedRoom] = useState("No specific preference");
-	const [selectedPackage, setSelectedPackage] = useState<PackageId>(DEFAULT_PACKAGE_ID);
+	const [selectedPackage, setSelectedPackage] = useState<PackageId|null>(null);
 	const [isModalOpen, setIsModalOpen] = useState(false);
 
 	const checkOutMin = checkIn ? getNextDay(checkIn) : (today ? getNextDay(today) : undefined);
@@ -142,7 +144,7 @@ export default function BookingSection() {
 				initialCheckOut={checkOut}
 				initialGuests={guests}
 				initialRoom={selectedRoom}
-				initialPackage={selectedPackage}
+				initialPackage={selectedPackage??defaultPackageId}
 			/>
 		</>
 	);

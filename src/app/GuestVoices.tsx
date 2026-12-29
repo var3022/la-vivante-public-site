@@ -1,5 +1,6 @@
 "use client";
 
+import { usePublishedPublicSite } from "../lib/cms/PublicContentProvider";
 import { useEffect, useState, type FormEvent } from "react";
 const styles = {"section":"lv-guest-section","top":"lv-guest-top","kicker":"lv-guest-kicker","faqHeader":"lv-guest-faqHeader","feedbackIntro":"lv-guest-feedbackIntro","reviewGrid":"lv-guest-reviewGrid","reviewCard":"lv-guest-reviewCard","source":"lv-guest-source","reviewBottom":"lv-guest-reviewBottom","emptyState":"lv-guest-emptyState","platforms":"lv-guest-platforms","feedbackWrap":"lv-guest-feedbackWrap","googleButton":"lv-guest-googleButton","mini":"lv-guest-mini","form":"lv-guest-form","stars":"lv-guest-stars","starActive":"lv-guest-starActive","submit":"lv-guest-submit","faq":"lv-guest-faq","questions":"lv-guest-questions","question":"lv-guest-question","number":"lv-guest-number","plus":"lv-guest-plus","faqFooter":"lv-guest-faqFooter"};
 
@@ -27,6 +28,8 @@ const agodaListingUrl = process.env.NEXT_PUBLIC_LAVIVANTE_AGODA_LISTING_URL || "
 const airbnbRoomIds = ["1826804939707145123", "1826973442244668018", "1815250319938279923", "1826846827173736388", "1826835391864336497", "1826984319373612779"];
 
 export default function GuestVoices() {
+  const published=usePublishedPublicSite();
+  const displayedQuestions=published ? published.faqs : questions;
   const [name, setName] = useState("");
   const [rating, setRating] = useState(0);
   const [message, setMessage] = useState("");
@@ -161,11 +164,11 @@ export default function GuestVoices() {
           </form> : <div className={styles.form}><p role="status">Direct website feedback will be available when our secure public review service is connected. You can leave a review on Google in the meantime.</p></div>}
         </div>
       </section>
-      <section className={styles.faq} id="faq" aria-labelledby="faq-title">
+      {(!published||published.sectionVisibility.faqs) && <section className={styles.faq} id="faq" aria-labelledby="faq-title">
         <div className={styles.faqHeader}><p className={styles.kicker}>GOOD TO KNOW</p><h2 id="faq-title">Frequently asked <em>questions.</em></h2><p>A few details to help you plan a comfortable stay.</p></div>
-        <div className={styles.questions}>{questions.map((item, index) => <details key={item.question} className={styles.question}><summary><span className={styles.number}>{String(index + 1).padStart(2, "0")}</span>{item.question}<span className={styles.plus} aria-hidden="true">+</span></summary><p>{item.answer}</p></details>)}</div>
+        <div className={styles.questions}>{displayedQuestions.map((item, index) => <details key={item.question} className={styles.question}><summary><span className={styles.number}>{String(index + 1).padStart(2, "0")}</span>{item.question}<span className={styles.plus} aria-hidden="true">+</span></summary><p>{item.answer}</p></details>)}</div>
         <p className={styles.faqFooter}>Still have a question? <a href="#contact">Talk to our team ↗</a></p>
-      </section>
+      </section>}
     </>
   );
 }

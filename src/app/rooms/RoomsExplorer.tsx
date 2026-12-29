@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import {usePublicCatalog} from "../../lib/cms/PublicContentProvider";
 import Link from "next/link";
 import {
-  ROOM_CATEGORIES,
-  PACKAGES,
-  DEFAULT_PACKAGE_ID,
   PackageId,
   RoomCategory,
   calculateDiscountPercent,
@@ -17,7 +15,7 @@ import PropertyGallerySection from "../PropertyGallerySection";
 import ImageLightbox from "../ImageLightbox";
 
 export default function RoomsExplorer() {
-  const [selectedPackageId, setSelectedPackageId] = useState<PackageId>(DEFAULT_PACKAGE_ID);
+  const [selectedPackageId, setSelectedPackageId] = useState<PackageId|null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalRoom, setModalRoom] = useState("Standard Room");
 
@@ -26,7 +24,8 @@ export default function RoomsExplorer() {
   const [lightboxRoom, setLightboxRoom] = useState<RoomCategory | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState(0);
 
-  const currentPackage = PACKAGES.find((p) => p.id === selectedPackageId) || PACKAGES[0];
+  const {roomCategories,packages,defaultPackageId,ratesReady}=usePublicCatalog();
+  const currentPackage = packages.find((p) => p.id === (selectedPackageId??defaultPackageId)) || packages[0];
 
   const handleEnquireRoom = (roomName: string) => {
     setModalRoom(roomName);
@@ -85,7 +84,7 @@ export default function RoomsExplorer() {
                 <button
                   type="button"
                   onClick={() => {
-                    const target = PACKAGES.find(
+                    const target = packages.find(
                       (p) => !p.hasAc && p.hasBreakfast === currentPackage.hasBreakfast
                     );
                     if (target) setSelectedPackageId(target.id);
@@ -102,7 +101,7 @@ export default function RoomsExplorer() {
                 <button
                   type="button"
                   onClick={() => {
-                    const target = PACKAGES.find(
+                    const target = packages.find(
                       (p) => p.hasAc && p.hasBreakfast === currentPackage.hasBreakfast
                     );
                     if (target) setSelectedPackageId(target.id);
@@ -130,7 +129,7 @@ export default function RoomsExplorer() {
                 <button
                   type="button"
                   onClick={() => {
-                    const target = PACKAGES.find(
+                    const target = packages.find(
                       (p) => p.hasAc === currentPackage.hasAc && !p.hasBreakfast
                     );
                     if (target) setSelectedPackageId(target.id);
@@ -147,7 +146,7 @@ export default function RoomsExplorer() {
                 <button
                   type="button"
                   onClick={() => {
-                    const target = PACKAGES.find(
+                    const target = packages.find(
                       (p) => p.hasAc === currentPackage.hasAc && p.hasBreakfast
                     );
                     if (target) setSelectedPackageId(target.id);
@@ -170,7 +169,7 @@ export default function RoomsExplorer() {
               <strong>Active Tariff:</strong> {currentPackage.name} &bull; {currentPackage.description}
             </span>
             <span className="text-[#9b8050] font-semibold">
-              Extra person: {formatCurrency(currentPackage.extraPersonCharge)}/night (above base occupancy)
+              {ratesReady ? `Extra person: ${formatCurrency(currentPackage.extraPersonCharge)}/night (above base occupancy)` : "Contact us for current tariff."}
             </span>
           </div>
         </div>
@@ -178,7 +177,7 @@ export default function RoomsExplorer() {
 
       {/* Five Room Categories Grid with Auto-playing Carousel */}
       <section className="mx-auto grid max-w-7xl gap-6 sm:gap-8 px-4 sm:px-6 pb-16 md:grid-cols-2 lg:grid-cols-3">
-        {ROOM_CATEGORIES.map((room) => {
+        {roomCategories.map((room) => {
           const pricing = currentPackage.prices[room.id];
           const discountPct = calculateDiscountPercent(pricing.original, pricing.discounted);
 
@@ -207,7 +206,7 @@ export default function RoomsExplorer() {
                     <span className="inline-flex items-center rounded-md bg-[#f4f1e8] px-2 py-0.5 font-medium">
                       Base: {room.baseGuests} guests &bull; Max: {room.maxGuests} guests
                     </span>
-                    {room.maxGuests > room.baseGuests && (
+                    {ratesReady && room.maxGuests > room.baseGuests && (
                       <span className="text-[10px] text-[#9b8050] font-medium">
                         (+{formatCurrency(currentPackage.extraPersonCharge)}/extra guest)
                       </span>
@@ -233,7 +232,7 @@ export default function RoomsExplorer() {
 
               {/* Pricing & CTA Card Footer - Perfectly aligned across cards */}
               <div className="mt-auto border-t border-[#eee9df] bg-[#faf8f4] p-5 sm:p-6 pt-4 flex flex-col justify-between">
-                <div className="flex items-baseline justify-between gap-2 mb-3">
+                {ratesReady ? <div className="flex items-baseline justify-between gap-2 mb-3">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#9b8050] block">
                       {currentPackage.shortLabel}
@@ -252,11 +251,11 @@ export default function RoomsExplorer() {
                   <span className="rounded-md bg-[#294b3b]/10 text-[#294b3b] border border-[#294b3b]/20 px-2 py-0.5 text-[11px] font-bold">
                     {discountPct}% OFF
                   </span>
-                </div>
+                </div> : <p className="mb-3">Contact us for current tariff.</p>}
 
                 <button
                   type="button"
-                  onClick={() => handleEnquireRoom(room.name)}
+                  onClick={() => handleEnquireRoom(room.id)}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#294b3b] px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all hover:bg-[#1d362a] active:scale-[0.99] cursor-pointer"
                   aria-label={`Enquire about ${room.name}`}
                 >
@@ -331,7 +330,7 @@ export default function RoomsExplorer() {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         initialRoom={modalRoom}
-        initialPackage={selectedPackageId}
+        initialPackage={currentPackage.id}
       />
     </>
   );
