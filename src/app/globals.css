@@ -2511,3 +2511,65 @@ button.room-link:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Owner-editable offers and essentials, matched to the public site's editorial style. */
+.stay-guide {
+  padding: clamp(36px, 5vw, 64px) 7.2%;
+  background: var(--background);
+  color: var(--foreground);
+}
+.stay-guide-inner { max-width: 1220px; margin-inline: auto; }
+.stay-guide-heading { margin-bottom: 24px; }
+.stay-guide-heading .eyebrow { color: #987c49; margin: 0 0 8px; letter-spacing: .18em; }
+.stay-guide-heading h2 {
+  font: 400 clamp(35px, 4.3vw, 54px)/1.05 Georgia, "Times New Roman", serif;
+  letter-spacing: -.045em; margin: 0;
+}
+.stay-guide-heading h2 em { font-weight: 400; }
+.stay-guide-offers { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); gap: 10px; margin-bottom: 15px; }
+.stay-guide-offer {
+  background: #f0ede3; border-left: 3px solid #b69560; border-radius: 3px;
+  display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 15px 20px;
+}
+.stay-guide-offer-copy { min-width: 0; }
+.stay-guide-kicker { font-size: 10px; line-height: 1.4; letter-spacing: .17em; font-weight: 700; margin: 0 0 5px; color: #876e43; }
+.stay-guide-offer h3 { font: 400 23px/1.25 Georgia, "Times New Roman", serif; margin: 0 0 3px; }
+.stay-guide-offer-copy > p:last-child:not(.stay-guide-kicker) { font-size: 13px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+.stay-guide-badge {
+  border: 1px solid #c8b995; color: #655432; border-radius: 99px;
+  padding: 6px 12px; font-size: 11px; font-weight: 600; text-align: center; flex: 0 0 auto; max-width: 38%; overflow-wrap: anywhere;
+}
+.stay-guide-grid { display: grid; grid-template-columns: minmax(240px, .82fr) minmax(0, 1.65fr); gap: 24px; align-items: stretch; }
+.stay-guide-times {
+  background: var(--green); color: #fffaf0; border-radius: 5px;
+  padding: clamp(20px, 3vw, 32px); display: flex; flex-direction: column;
+}
+.stay-guide-times .stay-guide-kicker { color: #d5c497; }
+.stay-guide-times h3 { font: 400 clamp(25px,3vw,36px)/1.07 Georgia, "Times New Roman", serif; margin: 10px 0 24px; letter-spacing: -.025em; }
+.stay-guide-times h3 em { color: #e4d3af; }
+.stay-guide-times dl { margin: auto 0 0; }
+.stay-guide-times dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 0; border-top: 1px solid rgba(240,237,227,.25); }
+.stay-guide-times dt { font-size: 13px; color: #f2eedf; }
+.stay-guide-times dd { font: 400 26px/1 Georgia, "Times New Roman", serif; margin: 0; font-variant-numeric: lining-nums tabular-nums; }
+.stay-guide-timezone { color: #e1d8c4; font-size: 11px; margin: 7px 0 0; }
+.stay-guide-details { padding: 4px 0 0; min-width: 0; }
+.stay-guide-policy-list { margin: 0; }
+.stay-guide-policy-list > div { display: grid; grid-template-columns: minmax(100px,.34fr) minmax(0,1fr); gap: 12px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.stay-guide-policy-list dt { font-size: 13px; font-weight: 700; color: var(--green-dark); }
+.stay-guide-policy-list dd { font-size: 14px; line-height: 1.6; margin: 0; overflow-wrap: anywhere; }
+.stay-guide-rules { padding-top: 18px; }
+.stay-guide-rules h3 { margin: 0 0 9px; font: 400 23px/1.15 Georgia,"Times New Roman",serif; }
+.stay-guide-rules ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 20px; margin: 0; padding: 0; list-style: none; }
+.stay-guide-rules li { position: relative; padding-left: 14px; margin: 0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.stay-guide-rules li::before { content: ""; position:absolute; width: 5px; height: 5px; top: .55em; left: 0; border-radius: 50%; background: #aa8b54; }
+@media (max-width: 760px) {
+  .stay-guide { padding: 36px 5%; }
+  .stay-guide-grid { grid-template-columns: 1fr; gap: 16px; }
+  .stay-guide-times h3 { margin: 6px 0 14px; }
+  .stay-guide-times dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+  .stay-guide-times dl > div { display: block; padding: 11px 0 3px; }
+  .stay-guide-times dd { margin-top: 6px; }
+  .stay-guide-policy-list > div { grid-template-columns: 1fr; gap: 4px; padding: 11px 0; }
+  .stay-guide-rules ul { grid-template-columns: 1fr; gap: 8px; }
+  .stay-guide-offer { align-items: flex-start; padding: 12px 14px; }
+}

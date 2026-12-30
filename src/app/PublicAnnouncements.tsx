@@ -7,12 +7,50 @@ export default function PublicAnnouncements(){
 export function PublicPoliciesAndOffers(){
  const site=usePublishedPublicSite();
  if(!site)return null;
- return <section className="mx-auto max-w-7xl px-4 py-8">
- {site.sectionVisibility.offers&&site.offers.length>0&&<div className="grid gap-4 mb-8"><h2 className="font-serif text-3xl">Current offers</h2>{site.offers.map(o=><article key={o.id} className="border rounded-xl p-4"><strong>{o.title}</strong><p>{o.subtitle}</p><small>{o.badge}</small></article>)}</div>}
- <div className="grid gap-3"><h2 className="font-serif text-3xl">Stay information</h2>
- <p>Check-in: {site.policies.checkInTime} • Check-out: {site.policies.checkOutTime} (IST)</p>
- {([["Cancellation",site.policies.cancellationPolicy],["Child policy",site.policies.childPolicy],["Payment",site.policies.paymentPolicy],["Refunds",site.policies.refundPolicy]] as const).filter(([,text])=>text).map(([label,text])=><p key={label}><strong>{label}: </strong>{text}</p>)}
- {site.policies.houseRules.length>0&&<><h3 className="font-semibold">House rules</h3><ul className="list-disc pl-6">{site.policies.houseRules.map((rule,i)=><li key={i}>{rule}</li>)}</ul></>}</div>
+ const {policies,offers,sectionVisibility}=site;
+ const details=([
+  ["Cancellation",policies.cancellationPolicy],
+  ["Children",policies.childPolicy],
+  ["Payment",policies.paymentPolicy],
+  ["Refunds",policies.refundPolicy],
+ ] as const).filter(([,text])=>text);
+ return <section className="stay-guide" aria-labelledby="stay-guide-title">
+  <div className="stay-guide-inner">
+   <div className="stay-guide-heading">
+    <p className="eyebrow">GOOD TO KNOW</p>
+    <h2 id="stay-guide-title">Before you <em>arrive.</em></h2>
+   </div>
+   {sectionVisibility.offers&&offers.length>0&&<div className="stay-guide-offers" aria-label="Current offers">
+    {offers.map(offer=><article key={offer.id} className="stay-guide-offer">
+     <div className="stay-guide-offer-copy">
+      <p className="stay-guide-kicker">STAY OFFERS</p>
+      <h3>{offer.title}</h3>
+      {offer.subtitle&&<p>{offer.subtitle}</p>}
+     </div>
+     {offer.badge&&<span className="stay-guide-badge">{offer.badge==="DIRECT"?"Direct":offer.badge}</span>}
+    </article>)}
+   </div>}
+   <div className="stay-guide-grid">
+    <article className="stay-guide-times" aria-label="Arrival and departure">
+     <p className="stay-guide-kicker">ARRIVAL &amp; DEPARTURE</p>
+     <h3>Make yourself<br/><em>at home.</em></h3>
+     <dl>
+      <div><dt>Check-in</dt><dd>{policies.checkInTime}</dd></div>
+      <div><dt>Check-out</dt><dd>{policies.checkOutTime}</dd></div>
+     </dl>
+     <p className="stay-guide-timezone">All times local (IST)</p>
+    </article>
+    <div className="stay-guide-details">
+     {details.length>0&&<dl className="stay-guide-policy-list">
+      {details.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+     </dl>}
+     {policies.houseRules.length>0&&<div className="stay-guide-rules">
+      <h3>House rules</h3>
+      <ul>{policies.houseRules.map((rule,i)=><li key={i}>{rule}</li>)}</ul>
+     </div>}
+    </div>
+   </div>
+  </div>
  </section>;
 }
 
