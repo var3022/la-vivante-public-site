@@ -107,6 +107,8 @@ test("Penthouse is optional for old snapshots, and a published sixth category re
  const expanded=buildPublicContentSnapshot(raw,"six");
  const f=fixture();assert.equal((await f.post(expanded)).status,200);
  const live=await(await f.get()).json();const catalog=publicCatalog({status:"published",snapshot:live});
+ assert.deepEqual(catalog.roomCategories.map(r=>r.id),["standard","deluxe","penthouse","premier","premier-balcony","family"]);
+ assert.deepEqual(catalog.roomCategories.map(r=>r.number),["01","02","03","04","05","06"]);
  const room=catalog.roomCategories.find(r=>r.id==="penthouse");assert.equal(room.name,"Penthouse Style Room");assert.equal(room.totalUnits,2);assert.equal(room.gallery.length,0);
  for(const pkg of catalog.packages)assert.equal(pkg.prices.penthouse.discounted,pkg.prices.deluxe.discounted+300);
  const quote=calculateStayEstimate({catalogRoom:room,catalogPackage:catalog.packages[0],guestsCount:2,checkIn:"2027-01-01",checkOut:"2027-01-03"});

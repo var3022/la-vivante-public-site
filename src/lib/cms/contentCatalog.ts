@@ -16,10 +16,11 @@ export function publicCatalog(state: ContentState,media:MediaManifest|null=null,
   const snapshot=state.snapshot;
   const penthouse:RoomCategory={id:"penthouse",number:"06",name:"Penthouse Style Room",categoryTag:"",
     totalUnits:0,baseGuests:2,maxGuests:2,description:"",features:"",bedConfig:"",image:"",imageAlt:"",gallery:[]};
-  const templates=snapshot?.roomCategories.some(room=>room.id==="penthouse")?[...ROOM_CATEGORIES,penthouse]:ROOM_CATEGORIES;
-  const roomCategories: RoomCategory[] = templates.map(room => {
+  const templates=snapshot?.roomCategories.some(room=>room.id==="penthouse")?[...ROOM_CATEGORIES.slice(0,2),penthouse,...ROOM_CATEGORIES.slice(2)]:ROOM_CATEGORIES;
+  const roomCategories: RoomCategory[] = templates.map((room,index) => {
     const change=snapshot?.roomCategories.find(r=>r.id===room.id);
-    const merged=change?{...room,...change,id:room.id}:room;
+    const resolved=change?{...room,...change,id:room.id}:room;
+    const merged=templates.length===6?{...resolved,number:String(index+1).padStart(2,"0")}:resolved;
     if(mediaUnavailable)return {...merged,gallery:[],image:"",imageAlt:""};
     const group=media?.groups[room.id];
     if(!media||group===undefined)return merged;
