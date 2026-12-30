@@ -14,7 +14,10 @@ export function parseSnapshot(data: unknown): Published {
 
 export function publicCatalog(state: ContentState,media:MediaManifest|null=null,mediaUnavailable=false) {
   const snapshot=state.snapshot;
-  const roomCategories: RoomCategory[] = ROOM_CATEGORIES.map(room => {
+  const penthouse:RoomCategory={id:"penthouse",number:"06",name:"Penthouse Style Room",categoryTag:"",
+    totalUnits:0,baseGuests:2,maxGuests:2,description:"",features:"",bedConfig:"",image:"",imageAlt:"",gallery:[]};
+  const templates=snapshot?.roomCategories.some(room=>room.id==="penthouse")?[...ROOM_CATEGORIES,penthouse]:ROOM_CATEGORIES;
+  const roomCategories: RoomCategory[] = templates.map(room => {
     const change=snapshot?.roomCategories.find(r=>r.id===room.id);
     const merged=change?{...room,...change,id:room.id}:room;
     if(mediaUnavailable)return {...merged,gallery:[],image:"",imageAlt:""};

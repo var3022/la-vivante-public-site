@@ -97,3 +97,19 @@ test("curated public reviews support existing snapshots, exact ratings, owner ap
  assert.throws(()=>buildPublicContentSnapshot({...base,curatedReviews:[{...row,url:"https://evil.invalid/review"}]},"invalid"));
  assert.throws(()=>buildPublicContentSnapshot({...base,curatedReviews:[{...row,rating:0}]},"invalid"));
 });
+
+
+test("Penthouse is optional for old snapshots, and a published sixth category requires all four explicit rates",async()=>{
+ const old=snapshot("old-five"); assert.equal(publicCatalog({status:"published",snapshot:old}).roomCategories.length,5);
+ const raw=structuredClone(old);
+ raw.roomCategories.push({...raw.roomCategories.find(r=>r.id==="deluxe"),id:"penthouse",name:"Penthouse Style Room",totalUnits:2});
+ for(const pkg of raw.packages){pkg.prices.penthouse={original:pkg.prices.deluxe.original+300,discounted:pkg.prices.deluxe.discounted+300};}
+ const expanded=buildPublicContentSnapshot(raw,"six");
+ const f=fixture();assert.equal((await f.post(expanded)).status,200);
+ const live=await(await f.get()).json();const catalog=publicCatalog({status:"published",snapshot:live});
+ const room=catalog.roomCategories.find(r=>r.id==="penthouse");assert.equal(room.name,"Penthouse Style Room");assert.equal(room.totalUnits,2);assert.equal(room.gallery.length,0);
+ for(const pkg of catalog.packages)assert.equal(pkg.prices.penthouse.discounted,pkg.prices.deluxe.discounted+300);
+ const quote=calculateStayEstimate({catalogRoom:room,catalogPackage:catalog.packages[0],guestsCount:2,checkIn:"2027-01-01",checkOut:"2027-01-03"});
+ assert.equal(quote.estimatedTotal,2*catalog.packages[0].prices.penthouse.discounted);
+ delete raw.packages[0].prices.penthouse;assert.throws(()=>buildPublicContentSnapshot(raw,"missing-rate"));
+});

@@ -115,3 +115,12 @@ test("all 152 selected gallery entries publish in seven approved groups, includi
  assert.equal(new Set(manifest.groups.deluxe.map(i=>i.source)).size,59);
  for(const image of manifest.groups.deluxe)assert.equal((await f.get(revision,image.source)).status,200);
 });
+
+
+test("Penthouse gallery can be staged and committed independently of the earlier five categories",async()=>{
+ const f=fixture();await f.stage(green);await f.stage(gold);
+ assert.equal((await f.publish("older",null,"deluxe",[uploaded(green)])).status,200);
+ assert.equal((await f.publish("penthouse-added","older","penthouse",[uploaded(gold)])).status,200);
+ const manifest=await(await f.get()).json();assert.equal(manifest.groups.deluxe.length,1);assert.equal(manifest.groups.penthouse.length,1);
+ assert.equal((await f.get("penthouse-added",sha(gold))).status,200);
+});

@@ -10,7 +10,8 @@ export type RoomCategoryId =
   | "deluxe"
   | "premier"
   | "premier-balcony"
-  | "family";
+  | "family"
+  | "penthouse";
 
 export type PackageId =
   | "non-ac-no-breakfast"
@@ -917,6 +918,7 @@ export const PACKAGES: PackageOption[] = [
     prices: {
       standard: { original: 1600, discounted: 1290 },
       deluxe: { original: 2000, discounted: 1590 },
+      penthouse: { original: 2300, discounted: 1890 },
       premier: { original: 2500, discounted: 1990 },
       "premier-balcony": { original: 3000, discounted: 2490 },
       family: { original: 5000, discounted: 4490 },
@@ -933,6 +935,7 @@ export const PACKAGES: PackageOption[] = [
     prices: {
       standard: { original: 2000, discounted: 1490 },
       deluxe: { original: 2500, discounted: 1990 },
+      penthouse: { original: 2800, discounted: 2290 },
       premier: { original: 3000, discounted: 2490 },
       "premier-balcony": { original: 3500, discounted: 2990 },
       family: { original: 5500, discounted: 4990 },
@@ -949,6 +952,7 @@ export const PACKAGES: PackageOption[] = [
     prices: {
       standard: { original: 2500, discounted: 1990 },
       deluxe: { original: 3000, discounted: 2490 },
+      penthouse: { original: 3300, discounted: 2790 },
       premier: { original: 3500, discounted: 2990 },
       "premier-balcony": { original: 4000, discounted: 3490 },
       family: { original: 6000, discounted: 5490 },
@@ -965,6 +969,7 @@ export const PACKAGES: PackageOption[] = [
     prices: {
       standard: { original: 3000, discounted: 2490 },
       deluxe: { original: 3500, discounted: 2990 },
+      penthouse: { original: 3800, discounted: 3290 },
       premier: { original: 4000, discounted: 3490 },
       "premier-balcony": { original: 4500, discounted: 3990 },
       family: { original: 6500, discounted: 5990 },

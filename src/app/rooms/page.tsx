@@ -6,7 +6,7 @@ import RoomsExplorer from "./RoomsExplorer";
 export const metadata: Metadata = {
   title: "Rooms & Accommodation | La Vivante Homestay Coimbatore",
   description:
-    "Explore five comfortable room categories at La Vivante Homestay in Ramanathapuram, Coimbatore. Standard, Deluxe, Premier, Premier Balcony, and Family rooms.",
+    "Explore comfortable room categories and transparent stay packages at La Vivante Homestay in Ramanathapuram, Coimbatore.",
   alternates: {
     canonical: "/rooms",
   },

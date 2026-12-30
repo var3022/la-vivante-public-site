@@ -76,7 +76,12 @@ export function buildPublicContentSnapshot(published: unknown, revision: string)
   for (const key of ["checkInTime", "checkOutTime"])
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test((policies as Record<string,string>)[key] ?? "")) throw new Error("Invalid " + key);
   const houseRules = array(policiesInput.houseRules, "house rules", 50).map(rule => str(rule, "house rule").trim()).filter(Boolean);
-  const roomCategories = keyedRows(source.roomCategories, ROOM_IDS, "room categories").map(row => {
+  // Keep existing five-category payloads readable; the sixth category is
+  // activated only by an explicit, valid owner-published catalog.
+  const hasPenthouse=Array.isArray(source.roomCategories)&&source.roomCategories.some(value=>
+    value!==null&&typeof value==="object"&&(value as Obj).id==="penthouse");
+  const roomIds=hasPenthouse?[...ROOM_IDS,"penthouse"]:ROOM_IDS;
+  const roomCategories = keyedRows(source.roomCategories, roomIds, "room categories").map(row => {
     const baseGuests = int(row.baseGuests, "base guests", 1, 30);
     const maxGuests = int(row.maxGuests, "max guests", baseGuests, 30);
     return {
@@ -94,7 +99,7 @@ export function buildPublicContentSnapshot(published: unknown, revision: string)
       ...textFields(row, ["name", "shortLabel", "description"], "package"),
       hasAc: bool(row.hasAc, "has AC"), hasBreakfast: bool(row.hasBreakfast, "has breakfast"),
       extraPersonCharge: int(row.extraPersonCharge, "extra person charge", 0, 10000000),
-      prices: Object.fromEntries(ROOM_IDS.map(id => {
+      prices: Object.fromEntries(roomIds.map(id => {
         const pair = object(prices[id], "room price");
         const original = int(pair.original, "original price", 1, 10000000);
         return [id, { original, discounted: int(pair.discounted, "discounted price", 1, original) }];

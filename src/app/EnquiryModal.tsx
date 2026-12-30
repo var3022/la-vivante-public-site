@@ -490,7 +490,7 @@ function EnquiryDialog({
           {/* Room Selection */}
           <div className="form-field">
             <label htmlFor="enquiry-room">
-              Room Category <span className="optional">(5 categories available)</span>
+              Room Category <span className="optional">({roomCategories.length} categories available)</span>
             </label>
             <select
               id="enquiry-room"

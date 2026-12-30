@@ -52,7 +52,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Five Room Categories with Auto-playing Carousel & Lightbox */}
+      {/* Room Categories with Auto-playing Carousel & Lightbox */}
       <section className="rooms-section" id="stay">
         <div className="section-heading">
           <div>
@@ -60,7 +60,7 @@ export default function Home() {
             <h2>Find your <em>place.</em></h2>
           </div>
           <p className="section-aside">
-            Five thoughtful room categories.
+            Thoughtful room categories.
             <br />
             Four transparent stay packages.
           </p>

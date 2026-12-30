@@ -54,7 +54,7 @@ export default function RoomsExplorer() {
           Rooms made for slowing down.
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#68746b] sm:text-base">
-          Explore genuine photography of our five homestay room categories in Ramanathapuram, Coimbatore. Select a comfort package below to preview transparent promotional tariffs.
+          Explore genuine photography of our homestay room categories in Ramanathapuram, Coimbatore. Select a comfort package below to preview transparent promotional tariffs.
         </p>
 
         {/* Two Compact Tariff Controls: Air-Conditioning & Breakfast */}
@@ -175,7 +175,7 @@ export default function RoomsExplorer() {
         </div>
       </section>
 
-      {/* Five Room Categories Grid with Auto-playing Carousel */}
+      {/* Room Categories Grid with Auto-playing Carousel */}
       <section className="mx-auto grid max-w-7xl gap-6 sm:gap-8 px-4 sm:px-6 pb-16 md:grid-cols-2 lg:grid-cols-3">
         {roomCategories.map((room) => {
           const pricing = currentPackage.prices[room.id];

@@ -1,5 +1,5 @@
 import {ROOM_CATEGORIES,PROPERTY_GALLERY_ITEMS} from "../../app/pricingData.ts";
-export const MEDIA_GROUPS=["hero","property","standard","deluxe","premier","premier-balcony","family"] as const;
+export const MEDIA_GROUPS=["hero","property","standard","deluxe","premier","premier-balcony","family","penthouse"] as const;
 export type MediaGroup=typeof MEDIA_GROUPS[number];
 export const MAX_IMAGE_BYTES=768*1024;
 export const MAX_GROUP_IMAGES=120;
