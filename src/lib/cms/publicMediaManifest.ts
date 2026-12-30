@@ -2,7 +2,7 @@ import {ROOM_CATEGORIES,PROPERTY_GALLERY_ITEMS} from "../../app/pricingData.ts";
 export const MEDIA_GROUPS=["hero","property","standard","deluxe","premier","premier-balcony","family"] as const;
 export type MediaGroup=typeof MEDIA_GROUPS[number];
 export const MAX_IMAGE_BYTES=768*1024;
-export const MAX_GROUP_IMAGES=48;
+export const MAX_GROUP_IMAGES=120;
 export const MAX_GROUP_BYTES=12*1024*1024;
 export type MediaImage={kind:"bundled"|"uploaded",source:string,alt:string,caption:string};
 export type MediaManifest={schemaVersion:1,revision:string,groups:Partial<Record<MediaGroup,MediaImage[]>>};
@@ -26,8 +26,10 @@ export function validateMediaImages(group:MediaGroup,value:unknown):MediaImage[]
    }else if(x.kind!=="uploaded"||!validDigest(x.source))throw Error("Invalid uploaded digest");
    return {kind:x.kind as MediaImage["kind"],source:x.source as string,alt:text(x.alt),caption:text(x.caption)};
  });
- const unique=new Set(images.map(i=>i.kind==="bundled"?bundled.get(i.source)?.url:i.source));
- if(unique.size!==images.length)throw Error("Duplicate image");
+ // Uploaded references may reuse identical bytes without dropping selected photo records.
+ const bundledImages=images.filter(i=>i.kind==="bundled");
+ const unique=new Set(bundledImages.map(i=>bundled.get(i.source)?.url));
+ if(unique.size!==bundledImages.length)throw Error("Duplicate bundled image");
  return images;
 }
 export function validateMediaManifest(value:unknown):MediaManifest{

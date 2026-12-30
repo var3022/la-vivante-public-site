@@ -15,10 +15,10 @@ export default function PropertyGallerySection(){
  const media=usePublicMedia();
  const unavailable=usePublicMediaUnavailable();
  const group=media?.groups.property;
- const items:PropertyGalleryItem[]=unavailable?[]:media&&group!==undefined?group.map(photo=>{
+ const items:PropertyGalleryItem[]=unavailable?[]:media&&group!==undefined?group.map((photo,index)=>{
   const urls=mediaUrls(photo,media.revision);
   const previous=PROPERTY_GALLERY_ITEMS.find(item=>item.url===urls.url);
-  return {...previous,id:photo.kind+":"+photo.source,title:photo.caption||"Property photo",caption:photo.caption,alt:photo.alt,
+  return {...previous,id:photo.kind+":"+photo.source+":"+index,title:photo.caption||"Property photo",caption:photo.caption,alt:photo.alt,
     category:previous?.category??"Property Photos",tag:previous?.tag??"Property",orientation:previous?.orientation??"landscape",...urls};
  }):PROPERTY_GALLERY_ITEMS;
  return <PropertyGallery key={media?.revision??"bundled"} items={items}/>;

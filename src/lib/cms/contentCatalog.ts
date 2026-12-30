@@ -20,7 +20,7 @@ export function publicCatalog(state: ContentState,media:MediaManifest|null=null,
     if(mediaUnavailable)return {...merged,gallery:[],image:"",imageAlt:""};
     const group=media?.groups[room.id];
     if(!media||group===undefined)return merged;
-    const gallery=group.map((photo,index)=>({id:photo.kind+":"+photo.source, ...mediaUrls(photo,media.revision),caption:photo.caption,alt:photo.alt,roomTag:merged.name,index}));
+    const gallery=group.map((photo,index)=>({id:photo.kind+":"+photo.source+":"+index, ...mediaUrls(photo,media.revision),caption:photo.caption,alt:photo.alt,roomTag:merged.name,index}));
     return {...merged,gallery,image:gallery[0]?.url??"",imageAlt:gallery[0]?.alt??""};
   });
   const packages: PackageOption[]=PACKAGES.map(pkg=>{

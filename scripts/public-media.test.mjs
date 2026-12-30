@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
+import {readFileSync} from "node:fs";
 import {mediaStore,publicMediaHttp,signMedia,validWebp} from "../src/lib/cms/publicMediaRuntime.ts";
 import {validateMediaManifest,mediaUrls} from "../src/lib/cms/publicMediaManifest.ts";
 import {publicCatalog} from "../src/lib/cms/contentCatalog.ts";
@@ -78,4 +79,39 @@ test("initialized missing pointer never reverts to baseline",async()=>{
  const f=fixture();await f.stage(green);await f.publish("r1",null,"property",[uploaded(green)]);
  f.entries.delete("public-media-v1/"+property+"/active");
  assert.equal((await f.get()).status,503);
+});
+
+test("larger galleries publish all entries, share identical bytes and render unique card IDs",async()=>{
+ const f=fixture();await f.stage(green);
+ const photos=Array.from({length:59},(_,i)=>({...uploaded(green),alt:"Deluxe photo "+i,caption:"Deluxe photo "+i}));
+ assert.equal((await f.publish("large",null,"deluxe",photos)).status,200);
+ const m=await(await f.get()).json();
+ assert.deepEqual(m.groups.deluxe,photos);
+ const catalog=publicCatalog({status:"bundled",snapshot:null},m);
+ const gallery=catalog.roomCategories.find(r=>r.id==="deluxe").gallery;
+ assert.equal(gallery.length,59);assert.equal(new Set(gallery.map(p=>p.id)).size,59);
+ assert.equal((await f.get("large",sha(green))).status,200);
+ const max=Array.from({length:120},(_,i)=>({...uploaded(green),alt:"Reception photo "+i}));
+ assert.equal((await f.publish("max","large","property",max)).status,200);
+ assert.equal((await(await f.get()).json()).groups.property.length,120);
+ assert.equal((await f.publish("over","max","property",[...max,max[0]])).status,400);
+ assert.equal((await f.publish("hero","max","hero",photos.slice(0,9))).status,400);
+});
+
+test("all 152 selected gallery entries publish in seven approved groups, including all 59 different Deluxe images",async()=>{
+ const f=fixture();
+ const photos=JSON.parse(readFileSync(new URL("./synthetic-gallery-webp.json",import.meta.url),"utf8")).map(s=>Buffer.from(s,"base64"));
+ for(const photo of photos){assert.equal(validWebp(photo),true);assert.equal((await f.stage(photo)).status,200);}
+ const propertyPhotos=photos.slice(0,31);
+ const groups={hero:propertyPhotos.slice(0,8),property:[...propertyPhotos,propertyPhotos[30]],standard:photos.slice(31,41),deluxe:photos.slice(41,100),premier:photos.slice(100,122),"premier-balcony":photos.slice(122,138),family:photos.slice(138,151)};
+ let revision=null;
+ for(const [group,images] of Object.entries(groups)){
+  const next="all-"+group;
+  assert.equal((await f.publish(next,revision,group,images.map(uploaded))).status,200);
+  revision=next;
+ }
+ const manifest=await(await f.get()).json();
+ assert.equal(Object.entries(manifest.groups).filter(([group])=>group!=="hero").reduce((sum,[,images])=>sum+images.length,0),152);
+ assert.equal(new Set(manifest.groups.deluxe.map(i=>i.source)).size,59);
+ for(const image of manifest.groups.deluxe)assert.equal((await f.get(revision,image.source)).status,200);
 });

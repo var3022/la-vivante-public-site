@@ -60,10 +60,19 @@ export function mediaStore(blob:MediaBlobStore,property:string){
   if(current?.manifest.revision===revision)return JSON.stringify(current.manifest.groups[group])===JSON.stringify(images)?"unchanged":"conflict";
   if((current?.manifest.revision??null)!==expectedRevision)return "conflict";
   let total=0;
-  for(const image of images)if(image.kind==="uploaded"){
-   const bytes=await blob.get(bytesKey(image.source),{type:"arrayBuffer",consistency:"strong"});
-   if(!bytes||sha(new Uint8Array(bytes))!==image.source||!validWebp(new Uint8Array(bytes)))throw Error("Missing approved bytes");
-   total+=bytes.byteLength;if(total>MAX_GROUP_BYTES)throw Error("Gallery exceeds byte limit");
+  const uploaded=images.filter(image=>image.kind==="uploaded");
+  const counts=new Map<string,number>();
+  for(const image of uploaded)counts.set(image.source,(counts.get(image.source)??0)+1);
+  const entries=[...counts.entries()];
+  // Bound concurrency to avoid serial storage reads timing out on larger galleries.
+  for(let i=0;i<entries.length;i+=6){
+   const sizes=await Promise.all(entries.slice(i,i+6).map(async ([digest,count])=>{
+    const bytes=await blob.get(bytesKey(digest),{type:"arrayBuffer",consistency:"strong"});
+    if(!bytes||sha(new Uint8Array(bytes))!==digest||!validWebp(new Uint8Array(bytes)))throw Error("Missing approved bytes");
+    return bytes.byteLength*count;
+   }));
+   total+=sizes.reduce((sum,size)=>sum+size,0);
+   if(total>MAX_GROUP_BYTES)throw Error("Gallery exceeds byte limit");
   }
   const manifest=validateMediaManifest({schemaVersion:1,revision,groups:{...current?.manifest.groups,[group]:images}});
   // A revision is marked committed only after it was visible in the active pointer.
@@ -125,7 +134,7 @@ export async function publicMediaHttp(request:Request,config:Config):Promise<Res
    await config.store.stage(x.digest,bytes);return json(200,{status:"staged",digest:x.digest});
   }
   if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type")??""))return json(415,{status:"invalid"});
-  let body:string;try{body=new TextDecoder("utf-8",{fatal:true}).decode(await bounded(request,64*1024));}catch{return json(400,{status:"invalid"});}
+  let body:string;try{body=new TextDecoder("utf-8",{fatal:true}).decode(await bounded(request,512*1024));}catch{return json(400,{status:"invalid"});}
   const x=authenticated(body,signature,config);
   if(!x||x.action!=="publish")return json(401,{status:"unauthorized"});
   if(!isMediaGroup(x.group)||!validMediaRevision(x.revision)||!(x.expectedRevision===null||validMediaRevision(x.expectedRevision)))return json(400,{status:"invalid"});
