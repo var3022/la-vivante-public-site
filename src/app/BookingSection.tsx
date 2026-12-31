@@ -125,7 +125,7 @@ export default function BookingSection() {
 							<span className="cta-arrow" aria-hidden="true">✦</span>
 						</button>
 
-						<Link href="/rooms" className="btn-explore-cta" id="explore-rooms-link">
+						<Link prefetch={false} href="/rooms" className="btn-explore-cta" id="explore-rooms-link">
 							<span>Explore Now</span>
 							<span aria-hidden="true">→</span>
 						</Link>

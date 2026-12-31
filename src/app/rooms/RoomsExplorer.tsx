@@ -51,7 +51,7 @@ export default function RoomsExplorer() {
           AUTHENTIC ACCOMMODATION &amp; TARIFFS
         </p>
         <h1 className="max-w-3xl font-serif text-3xl leading-tight sm:text-4xl md:text-5xl text-[#1f372a]">
-          Rooms made for slowing down.
+          Rooms & stays in Coimbatore.
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#68746b] sm:text-base">
           Explore genuine photography of our homestay room categories in Ramanathapuram, Coimbatore. Select a comfort package below to preview transparent promotional tariffs.

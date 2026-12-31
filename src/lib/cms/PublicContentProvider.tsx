@@ -3,14 +3,15 @@ import { createContext,useContext,useEffect,useMemo,useState,type ReactNode } fr
 import { parseSnapshot,publicCatalog,type ContentState } from "./contentCatalog";
 
 import {validateMediaManifest,type MediaManifest} from "./publicMediaManifest";
+import {EMPTY_PUBLIC_CONTENT,PUBLIC_CONTENT_PATH,type InitialPublicContent} from "./publicContentInitial";
 const MediaContext=createContext<{manifest:MediaManifest|null;unavailable:boolean}>({manifest:null,unavailable:false});
 const Context=createContext<ContentState>({status:"loading",snapshot:null});
-const ENDPOINT="/.netlify/functions/public-content";
-export function PublicContentProvider({children}:{children:ReactNode}) {
-  const [media,setMedia]=useState<{manifest:MediaManifest|null;unavailable:boolean}>({manifest:null,unavailable:false});
-  const [state,setState]=useState<ContentState>({status:"loading",snapshot:null});
+const ENDPOINT=PUBLIC_CONTENT_PATH;
+export function PublicContentProvider({children,initial=EMPTY_PUBLIC_CONTENT}:{children:ReactNode;initial?:InitialPublicContent}) {
+  const [media,setMedia]=useState<{manifest:MediaManifest|null;unavailable:boolean}>(initial.media);
+  const [state,setState]=useState<ContentState>(initial.content);
   useEffect(()=>{
-    let active=true,last=0,seq=0;
+    let active=true,last=initial.fetchedAt,seq=0;
     let abort:AbortController|undefined;
     async function refresh() {
       if(Date.now()-last<60000) return;
@@ -32,7 +33,7 @@ export function PublicContentProvider({children}:{children:ReactNode}) {
           return;
         }
         if(data && typeof data==="object" && "status" in data &&
-          ((res.status===503&&data.status==="disabled")||(res.status===404&&data.status==="baseline"))){
+          ((res.status===503&&data.status==="disabled"&&!initial.productionExpected)||(res.status===404&&data.status==="baseline"))){
           // Only an intentional initial/disabled state permits bundled tariffs.
           // Once any publication was seen, never silently revert to bundled rates.
           setState(previous=>previous.snapshot?{status:"unavailable",snapshot:previous.snapshot}:{status:"bundled",snapshot:null});
@@ -46,7 +47,7 @@ export function PublicContentProvider({children}:{children:ReactNode}) {
     const onVisible=()=>{if(document.visibilityState==="visible")void refresh();};
     document.addEventListener("visibilitychange",onVisible);
     return()=>{active=false;abort?.abort();window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",onVisible);};
-  },[]);
+  },[initial.fetchedAt,initial.productionExpected]);
   return <MediaContext.Provider value={media}><Context.Provider value={state}>{children}</Context.Provider></MediaContext.Provider>;
 }
 export function usePublishedPublicSite(){return useContext(Context).snapshot;}

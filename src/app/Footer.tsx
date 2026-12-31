@@ -13,7 +13,7 @@ export default function Footer({ currentPath = "/" }: { currentPath?: string }) 
     <footer className="site-footer" aria-label="Site footer">
       <div className="footer-top-row">
         <div className="footer-brand-wrap">
-          <Link href="/" className="footer-brand" aria-label="La Vivante Homestay">
+          <Link prefetch={false} href="/" className="footer-brand" aria-label="La Vivante Homestay">
             <span className="flex items-center overflow-hidden rounded-lg p-1 shadow-xs transition-opacity hover:opacity-90">
               <Image
                 src="/images/lavivante-logo 1.png"
@@ -33,10 +33,10 @@ export default function Footer({ currentPath = "/" }: { currentPath?: string }) 
           <div className="footer-col">
             <span className="footer-col-title">EXPLORE</span>
             <div className="footer-links-list">
-              <Link href="/" className={currentPath === "/" ? "font-semibold" : ""}>
+              <Link prefetch={false} href="/" className={currentPath === "/" ? "font-semibold" : ""}>
                 Home
               </Link>
-              <Link href="/rooms" className={currentPath === "/rooms" ? "font-semibold" : ""}>
+              <Link prefetch={false} href="/rooms" className={currentPath === "/rooms" ? "font-semibold" : ""}>
                 Rooms
               </Link>
               <Link href="/#experience">Experience</Link>

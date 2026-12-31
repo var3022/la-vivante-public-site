@@ -85,8 +85,8 @@ export default function HomeRoomsShowcase() {
       </div>
 
       <div className="rooms-footer-cta">
-        <Link href="/rooms" className="rooms-explore-button">
-          <span>Explore All 5 Rooms &amp; 4 Stay Packages</span>
+        <Link prefetch={false} href="/rooms" className="rooms-explore-button">
+          <span>Explore All {roomCategories.length} Room Categories &amp; {packages.length} Stay Packages</span>
           <span aria-hidden="true">&rarr;</span>
         </Link>
         <p className="room-disclaimer">

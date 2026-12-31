@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { PublicContentPage } from "../../lib/cms/PublicContentPage";
 import ContactContent from "./ContactContent";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://lavivantegroups.com"),
   title: "Contact & Connect | La Vivante Homestay Coimbatore",
   description:
-    "Direct luxury contact page for La Vivante Homestay. Connect via WhatsApp, phone, Google Maps navigation, official website, and social channels.",
+    "Contact La Vivante Homestay in Ramanathapuram, Coimbatore. Get directions, ask about rooms and availability, or enquire directly by phone or WhatsApp.",
   alternates: {
     canonical: "/contact",
   },
@@ -35,5 +38,5 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  return <ContactContent />;
+  return <PublicContentPage><ContactContent /></PublicContentPage>;
 }

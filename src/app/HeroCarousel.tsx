@@ -64,11 +64,12 @@ const HERO_SLIDES: HeroSlide[] = [
 ];
 
 export default function HeroCarousel(){
+ const site=usePublishedPublicSite();
  const media=usePublicMedia();
  const unavailable=usePublicMediaUnavailable();
  const group=media?.groups.hero;
  const slides:HeroSlide[]=media&&group?.length?group.map(photo=>({id:photo.kind+":"+photo.source,image:mediaUrls(photo,media.revision).heroUrl,alt:photo.alt,caption:photo.caption})):HERO_SLIDES;
- if(unavailable)return <section className="hero relative bg-[#294b3b] text-white"><div className="hero-content relative"><p className="eyebrow light-eyebrow">A STAY THAT FEELS DIFFERENT</p><h1>Come as you are.<br/><em>Feel at home.</em></h1><a className="hero-button" href="#booking">Find your kind of stay ↗</a></div></section>;
+ if(unavailable)return <section className="hero relative bg-[#294b3b] text-white"><div className="hero-content relative"><p className="eyebrow light-eyebrow">A PERSONAL STAY IN RAMANATHAPURAM</p><h1>{site?.brand.propertyName||"La Vivante Homestay"}<br/><em>Coimbatore.</em></h1><a className="hero-button" href="#booking">Find your kind of stay ↗</a></div></section>;
  return <HeroCarouselInner key={media?.revision??"bundled"} slides={slides}/>;
 }
 function HeroCarouselInner({slides}:{slides:HeroSlide[]}) {
@@ -251,12 +252,12 @@ function HeroCarouselInner({slides}:{slides:HeroSlide[]}) {
       {/* Main Hero Content */}
       <div className="hero-content relative z-[2]">
         <p className="eyebrow light-eyebrow">
-          <span /> A STAY THAT FEELS DIFFERENT
+          <span /> A PERSONAL STAY IN RAMANATHAPURAM
         </p>
         <h1>
-          Come as you are.
+          {site?.brand.propertyName||"La Vivante Homestay"}
           <br />
-          <em>Feel at home.</em>
+          <em>Coimbatore.</em>
         </h1>
         <p className="hero-description">
           {site?.brand.tagline||"Thoughtful spaces, unhurried mornings and the comfort of feeling like you belong somewhere."}

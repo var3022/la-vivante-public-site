@@ -193,6 +193,7 @@ export default function ContactContent() {
             aria-label="Contact page navigation"
           >
             <Link
+              prefetch={false}
               href="/"
               className="inline-flex items-center gap-1.5 rounded-full border border-[#c5a46a]/30 bg-[#121915]/80 px-3.5 py-1.5 text-[#d4c5a9] backdrop-blur-md transition-all duration-300 hover:border-[#c5a46a] hover:text-white"
             >
@@ -471,6 +472,7 @@ export default function ContactContent() {
           </p>
           <div className="mt-3">
             <Link
+              prefetch={false}
               href="/"
               className="text-[#c5a46a] transition-colors hover:text-[#e5c98d] hover:underline"
             >

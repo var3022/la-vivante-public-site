@@ -1,3 +1,4 @@
+import { PublicContentPage } from "../lib/cms/PublicContentPage";
 import Image from "next/image";
 import BookingSection from "./BookingSection";
 import ContactSection from "./ContactSection";
@@ -17,8 +18,11 @@ const amenities = [
   ["04", "Everyday ease", "Dedicated housekeeping and local host assistance on request"],
 ];
 
+export const instant = false;
+
 export default function Home() {
   return (
+    <PublicContentPage structuredData>
     <main>
       <PublicAnnouncements />
 
@@ -103,5 +107,6 @@ export default function Home() {
 
       <Footer currentPath="/" />
     </main>
+    </PublicContentPage>
   );
 }

@@ -20,7 +20,7 @@ const NAV_LINKS: NavLinkItem[] = [
   { label: "Rooms", href: "/rooms" },
   { label: "Experience", href: "/#experience" },
   { label: "Location", href: "/#location" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export default function Header({ currentPath = "/" }: HeaderProps) {
@@ -79,6 +79,7 @@ export default function Header({ currentPath = "/" }: HeaderProps) {
   return (
     <header className="site-header" ref={headerRef}>
       <Link
+        prefetch={false}
         href="/"
         className="brand flex items-center gap-2.5 sm:gap-3"
         aria-label="La Vivante Homestay - Home"
@@ -107,6 +108,7 @@ export default function Header({ currentPath = "/" }: HeaderProps) {
             <Link
               key={link.label}
               href={link.href}
+              prefetch={false}
               className={`transition-colors text-xs uppercase tracking-wider font-medium ${
                 isActive
                   ? "text-[#294b3b] font-bold border-b border-[#294b3b] pb-0.5"
@@ -161,6 +163,7 @@ export default function Header({ currentPath = "/" }: HeaderProps) {
               <Link
                 key={link.label}
                 href={link.href}
+              prefetch={false}
                 className={`mobile-nav-link ${isActive ? "active-mobile-link" : ""}`}
                 onClick={closeMenu}
                 tabIndex={isOpen ? 0 : -1}

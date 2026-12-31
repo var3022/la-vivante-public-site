@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test:cms": "node --experimental-strip-types --test scripts/public-cms.test.mjs scripts/public-media.test.mjs",
-    "test:sync": "node scripts/verify-ops-sync.mjs && node --experimental-strip-types --test scripts/staff-login.test.mjs"
+    "test:sync": "node scripts/verify-ops-sync.mjs && node --experimental-strip-types --test scripts/staff-login.test.mjs",
+    "test:seo": "node --experimental-strip-types --test scripts/public-seo.test.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "11.1.15",

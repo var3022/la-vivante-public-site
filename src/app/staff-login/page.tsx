@@ -37,6 +37,7 @@ export default async function StaffLoginGateway() {
           separately secured local operations application.
         </p>
         <Link
+          prefetch={false}
           href="/"
           className="mt-6 inline-flex rounded-lg border border-[#294b3b] px-4 py-2 text-sm font-semibold text-[#294b3b] hover:bg-[#f1f5ef]"
         >

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Cinzel_Decorative, Italianno, Montserrat, Cormorant_Garamond, } from "next/font/google";
 import "./globals.css";
 import "./GuestVoices.css";
-import { PublicContentProvider } from "../lib/cms/PublicContentProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,9 +39,9 @@ const cormorant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://lavivantegroups.com"),
-  title: "La Vivante Homestay | Coimbatore",
+  title: "La Vivante Homestay | Ramanathapuram, Coimbatore",
   description:
-    "Discover La Vivante Homestay in Coimbatore, Tamil Nadu. Explore accommodation options and enquire about your stay.",
+    "Stay at La Vivante Homestay in Ramanathapuram, Coimbatore, near Sungam. Explore private rooms, family accommodation and flexible AC and breakfast packages. Enquire directly.",
   alternates: {
     canonical: "/",
   },
@@ -60,7 +59,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
-        <PublicContentProvider>{children}</PublicContentProvider>
+        {children}
       </body>
     </html>
   );
